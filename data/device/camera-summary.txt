@@ -1,0 +1,176 @@
+## camera 0
+lens.facing: BACK
+info.supportedHardwareLevel: 3
+request.availableCapabilities: BACKWARD_COMPATIBLE CONSTRAINED_HIGH_SPEED_VIDEO RAW YUV_REPROCESSING PRIVATE_REPROCESSING READ_SENSOR_SETTINGS MANUAL_SENSOR BURST_CAPTURE MANUAL_POST_PROCESSING STREAM_USE_CASE DYNAMIC_RANGE_TEN_BIT LOGICAL_MULTI_CAMERA
+logicalMultiCamera.physicalIds: 3 2
+lens.info.availableFocalLengths: 5.59000015
+lens.info.availableApertures: 1.79999995
+lens.info.availableOpticalStabilization: 0
+lens.info.minimumFocusDistance: 10.00000000
+lens.info.hyperfocalDistance: 0.11520699
+lens.info.focusDistanceCalibration: APPROXIMATE
+sensor.info.physicalSize: 8.19200039 6.14400005
+sensor.info.pixelArraySize: 4096 3072
+sensor.info.activeArraySize: 0 0 4096 3072
+sensor.info.exposureTimeRange: 82692 800006134
+sensor.info.maxFrameDuration: 32001038916
+sensor.info.sensitivityRange: 100 6400
+sensor.maxAnalogSensitivity: 6400
+sensor.info.colorFilterArrangement: BGGR
+sensor.info.whiteLevel: 1023
+sensor.blackLevelPattern: 64 64 64 64
+sensor.info.timestampSource: REALTIME
+sensor.orientation: 90
+control.aeAvailableTargetFpsRanges: 10 10 15 15 10 20 10 24 24 24 10 30 20 30 30 30
+noiseReduction.availableNoiseReductionModes: 0 1 2 3 4
+hotPixel.availableHotPixelModes: 0 1 2
+lens.distortion: 0.00000000 0.00000000 0.00000000 0.00000000 0.00000000
+lens.intrinsicCalibration: 2795.00000000 2795.00000000 0.00000000 0.00000000 0.00000000
+lens.poseReference: PRIMARY_CAMERA
+
+## camera 1
+lens.facing: FRONT
+info.supportedHardwareLevel: 3
+request.availableCapabilities: BACKWARD_COMPATIBLE RAW YUV_REPROCESSING PRIVATE_REPROCESSING READ_SENSOR_SETTINGS MANUAL_SENSOR BURST_CAPTURE MANUAL_POST_PROCESSING STREAM_USE_CASE DYNAMIC_RANGE_TEN_BIT
+lens.info.availableFocalLengths: 3.23000002
+lens.info.availableApertures: 2.40000010
+lens.info.availableOpticalStabilization: 0
+lens.info.minimumFocusDistance: 0.00000000
+lens.info.hyperfocalDistance: 0.46008301
+lens.info.focusDistanceCalibration: APPROXIMATE
+sensor.info.physicalSize: 4.60799980 3.45600009
+sensor.info.pixelArraySize: 4608 3456
+sensor.info.activeArraySize: 0 0 2304 1728
+sensor.info.exposureTimeRange: 33246 601296670
+sensor.info.maxFrameDuration: 601324204
+sensor.info.sensitivityRange: 100 1600
+sensor.maxAnalogSensitivity: 1600
+sensor.info.colorFilterArrangement: GBRG
+sensor.info.whiteLevel: 1023
+sensor.blackLevelPattern: 64 64 64 64
+sensor.info.timestampSource: REALTIME
+sensor.orientation: 270
+control.aeAvailableTargetFpsRanges: 10 10 15 15 10 20 24 24 10 30 20 30 30 30
+noiseReduction.availableNoiseReductionModes: 0 1 2 3 4
+hotPixel.availableHotPixelModes: 0 1 2
+lens.distortion: 0.00000000 0.00000000 0.00000000 0.00000000 0.00000000
+lens.intrinsicCalibration: 3229.99975586 3229.99975586 0.00000000 0.00000000 0.00000000
+lens.poseReference: PRIMARY_CAMERA
+
+## camera 2
+lens.facing: BACK
+info.supportedHardwareLevel: 3
+request.availableCapabilities: BACKWARD_COMPATIBLE CONSTRAINED_HIGH_SPEED_VIDEO RAW YUV_REPROCESSING PRIVATE_REPROCESSING READ_SENSOR_SETTINGS MANUAL_SENSOR BURST_CAPTURE MANUAL_POST_PROCESSING STREAM_USE_CASE DYNAMIC_RANGE_TEN_BIT
+lens.info.availableFocalLengths: 5.59000015
+lens.info.availableApertures: 1.79999995
+lens.info.availableOpticalStabilization: 0
+lens.info.minimumFocusDistance: 10.00000000
+lens.info.hyperfocalDistance: 0.11520699
+lens.info.focusDistanceCalibration: APPROXIMATE
+sensor.info.physicalSize: 8.19200039 6.14400005
+sensor.info.pixelArraySize: 4096 3072
+sensor.info.activeArraySize: 0 0 4096 3072
+sensor.info.exposureTimeRange: 82692 32000957604
+sensor.info.maxFrameDuration: 32001038916
+sensor.info.sensitivityRange: 100 6400
+sensor.maxAnalogSensitivity: 6400
+sensor.info.colorFilterArrangement: BGGR
+sensor.info.whiteLevel: 1023
+sensor.blackLevelPattern: 64 64 64 64
+sensor.info.timestampSource: REALTIME
+sensor.orientation: 90
+control.aeAvailableTargetFpsRanges: 10 10 15 15 10 20 10 24 24 24 10 30 20 30 30 30
+noiseReduction.availableNoiseReductionModes: 0 1 2 3 4
+hotPixel.availableHotPixelModes: 0 1 2
+lens.distortion: 0.00000000 0.00000000 0.00000000 0.00000000 0.00000000
+lens.intrinsicCalibration: 2795.00000000 2795.00000000 2048.00000000 1536.00000000 0.00000000
+lens.poseReference: PRIMARY_CAMERA
+
+## camera 3
+lens.facing: BACK
+info.supportedHardwareLevel: 3
+request.availableCapabilities: BACKWARD_COMPATIBLE RAW YUV_REPROCESSING PRIVATE_REPROCESSING READ_SENSOR_SETTINGS MANUAL_SENSOR BURST_CAPTURE MANUAL_POST_PROCESSING STREAM_USE_CASE DYNAMIC_RANGE_TEN_BIT
+lens.info.availableFocalLengths: 1.67999995
+lens.info.availableApertures: 2.20000005
+lens.info.availableOpticalStabilization: 0
+lens.info.minimumFocusDistance: 0.00000000
+lens.info.hyperfocalDistance: 1.74603188
+lens.info.focusDistanceCalibration: APPROXIMATE
+sensor.info.physicalSize: 3.65567994 2.74176002
+sensor.info.pixelArraySize: 3264 2448
+sensor.info.activeArraySize: 0 0 3264 2448
+sensor.info.exposureTimeRange: 72716 800006134
+sensor.info.maxFrameDuration: 800169610
+sensor.info.sensitivityRange: 100 1600
+sensor.maxAnalogSensitivity: 1600
+sensor.info.colorFilterArrangement: RGGB
+sensor.info.whiteLevel: 1023
+sensor.blackLevelPattern: 64 64 64 64
+sensor.info.timestampSource: REALTIME
+sensor.orientation: 90
+control.aeAvailableTargetFpsRanges: 15 15 13 24 24 24 13 30 20 30 30 30
+noiseReduction.availableNoiseReductionModes: 0 1 2 3 4
+hotPixel.availableHotPixelModes: 0 1 2
+lens.distortion: 0.00000000 0.00000000 0.00000000 0.00000000 0.00000000
+lens.intrinsicCalibration: 1500.00000000 1499.99987793 1632.00000000 1224.00000000 0.00000000
+lens.poseReference: PRIMARY_CAMERA
+
+## camera 4
+lens.facing: BACK
+info.supportedHardwareLevel: 3
+request.availableCapabilities: BACKWARD_COMPATIBLE RAW YUV_REPROCESSING PRIVATE_REPROCESSING READ_SENSOR_SETTINGS MANUAL_SENSOR BURST_CAPTURE MANUAL_POST_PROCESSING STREAM_USE_CASE DYNAMIC_RANGE_TEN_BIT SYSTEM_CAMERA
+lens.info.availableFocalLengths: 1.76999998
+lens.info.availableApertures: 2.40000010
+lens.info.availableOpticalStabilization: 0
+lens.info.minimumFocusDistance: 0.00000000
+lens.info.hyperfocalDistance: 2.68122196
+lens.info.focusDistanceCalibration: APPROXIMATE
+sensor.info.physicalSize: 2.79999995 2.09999990
+sensor.info.pixelArraySize: 1600 1200
+sensor.info.activeArraySize: 0 0 1600 1200
+sensor.info.exposureTimeRange: 0 1774667741
+sensor.info.maxFrameDuration: 1774884405
+sensor.info.sensitivityRange: 100 1500
+sensor.maxAnalogSensitivity: 1500
+sensor.info.colorFilterArrangement: BGGR
+sensor.info.whiteLevel: 1023
+sensor.blackLevelPattern: 64 64 64 64
+sensor.info.timestampSource: REALTIME
+sensor.orientation: 90
+control.aeAvailableTargetFpsRanges: 24 24 16 30 20 30 30 30
+noiseReduction.availableNoiseReductionModes: 0 1 2 3 4
+hotPixel.availableHotPixelModes: 0 1 2
+lens.distortion: 0.00000000 0.00000000 0.00000000 0.00000000 0.00000000
+lens.intrinsicCalibration: 1011.42852783 1011.42852783 0.00000000 0.00000000 0.00000000
+lens.poseReference: PRIMARY_CAMERA
+
+## camera 5
+lens.facing: BACK
+info.supportedHardwareLevel: 3
+request.availableCapabilities: BACKWARD_COMPATIBLE CONSTRAINED_HIGH_SPEED_VIDEO RAW YUV_REPROCESSING PRIVATE_REPROCESSING READ_SENSOR_SETTINGS MANUAL_SENSOR BURST_CAPTURE MANUAL_POST_PROCESSING STREAM_USE_CASE DYNAMIC_RANGE_TEN_BIT LOGICAL_MULTI_CAMERA SYSTEM_CAMERA
+logicalMultiCamera.physicalIds: 3 2
+lens.info.availableFocalLengths: 5.59000015
+lens.info.availableApertures: 1.79999995
+lens.info.availableOpticalStabilization: 0
+lens.info.minimumFocusDistance: 10.00000000
+lens.info.hyperfocalDistance: 0.11520699
+lens.info.focusDistanceCalibration: APPROXIMATE
+sensor.info.physicalSize: 8.19200039 6.14400005
+sensor.info.pixelArraySize: 4096 3072
+sensor.info.activeArraySize: 0 0 4096 3072
+sensor.info.exposureTimeRange: 82692 800006134
+sensor.info.maxFrameDuration: 32001038916
+sensor.info.sensitivityRange: 100 6400
+sensor.maxAnalogSensitivity: 6400
+sensor.info.colorFilterArrangement: BGGR
+sensor.info.whiteLevel: 1023
+sensor.blackLevelPattern: 64 64 64 64
+sensor.info.timestampSource: REALTIME
+sensor.orientation: 90
+control.aeAvailableTargetFpsRanges: 10 10 15 15 10 20 10 24 24 24 10 30 20 30 30 30
+noiseReduction.availableNoiseReductionModes: 0 1 2 3 4
+hotPixel.availableHotPixelModes: 0 1 2
+lens.distortion: 0.00000000 0.00000000 0.00000000 0.00000000 0.00000000
+lens.intrinsicCalibration: 2795.00000000 2795.00000000 0.00000000 0.00000000 0.00000000
+lens.poseReference: PRIMARY_CAMERA
+

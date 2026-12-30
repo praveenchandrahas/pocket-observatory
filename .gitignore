@@ -28,3 +28,6 @@ data/sessions/
 *.fits
 *.tif
 *.tiff
+
+# Raw device dumps (hold serial numbers and other identifiers; keep out of the public repo)
+data/device/raw/

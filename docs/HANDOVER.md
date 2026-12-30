@@ -59,24 +59,26 @@ Done:
 
 Not done:
 
-- The GitHub repo does not exist. The cloud session was not permitted to create one.
 - No code of any kind.
 - Nothing has been bought.
-- The 12R's real camera limits have not been read from the device.
+- The 12R's camera limits were read from the device on 2026-12-30 (`docs/device-12r.md`). No frame has been captured yet.
+- The GitHub repo was created on 2026-12-30: https://github.com/praveenchandrahas/pocket-observatory (public).
 - No monocular in hand, so nothing that depends on its dimensions has been designed.
 
 ## 5. Key numbers
 
 OnePlus 12R (published): 163.3 x 75.3 x 8.8 mm, 207 g. Main camera Sony IMX890, 1/1.56 inch, 50 MP, f/1.8, 24 mm equivalent. Reported Camera2 hardware level: LEVEL_3. An open-source camera app tested on a 12R reached 30 s manual exposures with RAW capture. Confirm both on this unit.
 
+Read from this unit on 2026-12-30 (see `docs/device-12r.md`; reported by the phone, no frame captured yet): hardware level 3 confirmed. Exposures up to 32 s and RAW are reported on the main sensor opened by itself as camera ID 2. The default back camera, ID 0, stops at 0.8 s, so the app must open ID 2. RAW is 4096 x 3072 (12.5 MP, 10 bit); 50 MP RAW is not offered through the standard interface, so ignore the "full" image-scale figures below. Focal length is 5.59 mm, not 5.7.
+
 Bare 12R main camera (calc):
 
 | Quantity | Value |
 |---|---|
-| Real focal length | about 5.7 mm |
-| Lens opening | about 3.2 mm |
+| Real focal length | 5.59 mm (reported) |
+| Lens opening | about 3.1 mm |
 | Field of view | about 72 x 57 degrees |
-| Image scale | about 72 arcsec/px at 12.5 MP binned, 36 at 50 MP |
+| Image scale | about 74 arcsec/px at 12.5 MP binned |
 | Longest untracked frame before 1 px of trailing | about 5 s (binned) |
 
 12R behind a 12x50 monocular (calc, before optical losses):
