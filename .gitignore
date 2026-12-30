@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Android
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+.idea/
+*.iml
+captures/
+
+# PlatformIO
+.pio/
+.vscode/
+
+# OS
+.DS_Store
+
+# Captured frames and stacks (large; keep out of git)
+data/frames/
+data/sessions/
+*.dng
+*.fits
+*.tif
+*.tiff
