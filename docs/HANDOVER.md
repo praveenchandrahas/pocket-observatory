@@ -59,9 +59,14 @@ Done:
 
 Not done:
 
-- No code of any kind.
+- No star-solving or stacking code.
 - Nothing has been bought.
 - The 12R's camera limits were read from the device on 2026-12-30 (`docs/device-12r.md`). No frame has been captured yet.
+- App skeleton (2026-12-30, see `app/README.md`): manual RAW capture on camera ID 2, live preview, sensor logging, recording, replay and the web page. Exposures of 2, 5 and 30 s were proved on the phone, indoors.
+- Sky maths, Sun/Moon/planet positions, sensor pointing with one-tap sync, the "Tonight" list (151 deep-sky targets from OpenNGC plus the planets and Moon) and the phone side of the mount link (2026-12-30, `app/core/`). The sky maths is tested against astropy; pointing is tested in code only, not yet under the sky.
+- Dark frames at ISO 800 and 3200, 2 to 30 s (2026-12-30, `docs/device-12r.md`).
+- Mount firmware (2026-12-30, see `firmware/README.md`): written, compiles for the ESP32, and its motion logic passes 13 tests on the computer. Never run on hardware.
+- The sky simulator was set aside at the user's request on 2026-12-30.
 - The GitHub repo was created on 2026-12-30: https://github.com/praveenchandrahas/pocket-observatory (public).
 - No monocular in hand, so nothing that depends on its dimensions has been designed.
 

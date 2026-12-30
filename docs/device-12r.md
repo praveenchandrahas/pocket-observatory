@@ -1,6 +1,6 @@
 # OnePlus 12R: what the camera reports
 
-Read on 2026-12-30 over wireless ADB from the user's phone. Everything here is what the phone *reports* through `dumpsys media.camera`. No frame has been captured yet, so none of it is tested in practice.
+Read on 2026-12-30 over wireless ADB from the user's phone. Most of this is what the phone *reports* through `dumpsys media.camera`. The section "Proved with the app" lists what has actually been tried.
 
 - Model CPH2585 (India), Android 16 (API 36), build CPH2585_16.0.5.1302, Snapdragon 8 Gen 2 (SM8550).
 - Per-camera extract: `data/device/camera-summary.txt`, made with `tools/camera_dump_summary.py`.
@@ -17,7 +17,48 @@ Read on 2026-12-30 over wireless ADB from the user's phone. Everything here is w
 | ISO | 100 to 6400 | 100 to 6400 |
 | RAW | yes | yes |
 
-The default back camera caps manual exposure at 0.8 s. The 2 to 5 s frames the plan depends on are only reported on ID 2. The phone lists ID 2 as a normal (not system-only) camera, so a third-party app should be able to open it directly. That is the first thing to prove with a test app.
+The default back camera caps manual exposure at 0.8 s. The 2 to 5 s frames the plan depends on are only reported on ID 2. The phone lists ID 2 as a normal (not system-only) camera, so a third-party app should be able to open it directly. This was proved the same day: see below.
+
+## Proved with the app (2026-12-30, indoors, daylight)
+
+The project's own app opened camera ID 2 and took single RAW frames with manual settings at ISO 100:
+
+| Asked for | Exposure the phone reported | Frame duration reported |
+|---|---|---|
+| 0.1 s | 0.100 s | 0.100 s |
+| 2 s | 2.000 s | 2.000 s |
+| 5 s | 5.000 s | 5.000 s |
+| 30 s | 30.000 s | 30.000 s |
+
+- Frames were 4096 x 3072 RAW and grew brighter with exposure until fully saturated, as expected in a lit room, so the sensor really was integrating for longer.
+- Continuous capture ran at about 35 frames a second at 20 ms exposure.
+- Rolling-shutter read-out time is reported as 28 ms.
+- After the 30 s frame, the next request took about 9 s to be answered and requests sent sooner were dropped. The camera seems to stay on the slow rhythm for a while.
+- With white balance off, the phone reports colour gains and neutral point of 1.
+
+Not yet tried: anything under a night sky, dark frames with the lens covered, and whether camera ID 0 really refuses exposures over 0.8 s.
+
+## Dark frames (2026-12-30, lens covered, indoors, afternoon)
+
+Camera ID 2, RAW, phone face down on a cloth. Session `data/sessions/20261230-140413` (kept on the development machine, not in git), analysed with `tools/analyse_darks.py`. Values are in raw units (DN) on the 10-bit scale, where the black level is 64 and white is 1023.
+
+| ISO | Exposure | Frames | Median | Noise between frames | Pixels >10 sigma in one frame | Hot in every frame |
+|---|---|---|---|---|---|---|
+| 800 | 2 s | 4 | 64 | 1.2 | 193 | 46 |
+| 800 | 5 s | 4 | 64 | 1.3 | 554 | 186 |
+| 800 | 30 s | 5 | 67 | 1.9 | 4,332 | 1,576 |
+| 3200 | 2 s | 4 | 64 | 3.6 | 460 | 106 |
+| 3200 | 5 s | 4 | 65 | 4.0 | 906 | 288 |
+| 3200 | 30 s | 4 | 76 | 6.5 | 6,066 | 1,992 |
+
+What this says:
+
+- At the exposures the plan uses (2 to 5 s) the sensor is clean: noise barely above the read noise, and a few hundred hot pixels out of 12.6 million. A hot-pixel map made from darks will remove them.
+- At 30 s the dark signal and the hot pixels grow several-fold. Another reason to stack short frames rather than take long ones.
+- Noise roughly triples from ISO 800 to 3200, as gain does, so the sensor's read noise in electrons is about the same at both: no hidden benefit to very high ISO beyond keeping faint stars above the 10-bit steps.
+- The 30 s frames have a median above their mean, so part of the frame sits darker than the rest. Possibly glow or an uneven correction applied by the phone; not yet looked at.
+- Asked for ISO 800 and 3200 at 1 ms, the phone reported 814 and 3251: it rounds the gain to its own steps at short exposures.
+- The phone was warm from use; dark current rises with temperature, so a cool night will be better than this.
 
 ## Cameras
 
@@ -77,7 +118,7 @@ Bosch BMI26x accelerometer and gyroscope; Memsic MMC56x3x magnetometer. Calibrat
 
 ## Still to do
 
-1. Prove ID 2 opens from a third-party app and delivers a multi-second RAW frame.
+1. Dark frames again on a cool night, to see how much the noise and hot pixels drop.
 2. Roof frames in the stock Pro mode at 5, 10 and 30 s, pulled over ADB.
 3. Find where infinity focus really is, and whether it shifts with temperature.
 4. Measure lens distortion from a star field.

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Observatory</title>
+<style>
+  :root { color-scheme: dark; --fg: #e8e0d8; --dim: #8a8078; --line: #2a2622; --accent: #d9623b; --bg: #0b0a09; --panel: #151311; }
+  body.night { --fg: #c22; --dim: #711; --line: #300; --accent: #a00; --panel: #0a0000; --bg: #000; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.4 system-ui, sans-serif; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 12px; padding: 12px; min-height: 100vh; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  #view { background: #000; border: 1px solid var(--line); border-radius: 8px; display: flex; align-items: center; justify-content: center; min-height: 240px; overflow: hidden; }
+  #view img { max-width: 100%; max-height: calc(100vh - 26px); display: block; }
+  body.night #view img { filter: grayscale(1) sepia(1) hue-rotate(-50deg) saturate(6) brightness(.7); }
+  aside { display: flex; flex-direction: column; gap: 12px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  h1 { font-size: 17px; margin: 0 0 2px; } h2 { font-size: 12px; margin: 0 0 8px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  label { display: grid; grid-template-columns: 1fr 110px; align-items: center; gap: 8px; margin: 6px 0; color: var(--dim); }
+  input, select, button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; min-width: 0; }
+  button { cursor: pointer; } button:hover { border-color: var(--accent); }
+  button.on { background: var(--accent); border-color: var(--accent); color: #000; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; } .row button { flex: 1; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; } dt { color: var(--dim); } dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  #log { font: 12px/1.5 ui-monospace, monospace; color: var(--dim); max-height: 130px; overflow: auto; white-space: pre-wrap; }
+  #conn { color: var(--dim); font-size: 13px; }
+  #view { position: relative; }
+  #arrow { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; display: none; }
+  #arrow div { position: absolute; left: -3px; bottom: 0; width: 6px; height: 120px; background: var(--accent); border-radius: 3px; transform-origin: 50% 100%; }
+  #arrow div::after { content: ""; position: absolute; left: -9px; top: -14px; border: 12px solid transparent; border-bottom: 16px solid var(--accent); border-top: 0; }
+  #mark { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border: 2px solid var(--accent); border-radius: 50%; display: none; pointer-events: none; }
+  #guide { position: absolute; left: 12px; top: 10px; font-size: 14px; background: #000a; padding: 6px 10px; border-radius: 6px; display: none; }
+  #tonight { max-height: 320px; overflow: auto; margin: 0 -4px; }
+  #tonight table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  #tonight td { padding: 5px 4px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  #tonight tr { cursor: pointer; } #tonight tr:hover td { color: var(--accent); }
+  #tonight tr.later td { color: var(--dim); } #tonight tr.sel td { color: var(--accent); }
+  #tonight .h td { color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; cursor: default; }
+  .warn { color: #e44; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <div id="view"><img id="img" alt="Latest frame from the camera"><span id="empty" style="color:var(--dim)">No picture yet</span>
+    <div id="arrow"><div></div></div><div id="mark"></div><div id="guide"></div></div>
+  <aside>
+    <section>
+      <h1>Pocket Observatory</h1>
+      <div id="conn">Connecting…</div>
+      <div class="row"><button id="night">Night mode</button></div>
+    </section>
+    <section>
+      <h2>Camera</h2>
+      <label>Camera <select id="camera"></select></label>
+      <div class="row"><button id="open">Open</button><button id="close">Close</button></div>
+      <label>Exposure (s) <input id="exp" type="number" min="0.0001" max="32" step="0.1" value="1"></label>
+      <label>ISO <input id="iso" type="number" min="100" max="6400" step="100" value="800"></label>
+      <label>Focus (dioptres) <input id="focus" type="number" min="0" max="10" step="0.01" value="0"></label>
+      <div class="row"><button id="apply">Apply</button></div>
+      <div class="row"><button id="stream">Start</button><button id="snap">One frame</button><button id="dng">Save DNG</button></div>
+    </section>
+    <section>
+      <h2>Pointing</h2>
+      <dl id="point"></dl>
+      <div class="row"><button id="sync">Sync on target</button><button id="unsync">Clear sync</button></div>
+    </section>
+    <section>
+      <h2>Tonight</h2>
+      <label>Optic <select id="optic"><option value="bare">Phone alone</option><option value="monocular">12x50 monocular</option><option value="telescope">70 mm telescope</option></select></label>
+      <div id="dark" style="color:var(--dim);font-size:13px;margin:4px 0 6px"></div>
+      <div id="tonight"></div>
+      <div class="row"><button id="cleartarget">Clear target</button></div>
+    </section>
+    <section>
+      <h2>Mount</h2>
+      <div id="mountstate" style="color:var(--dim);font-size:13px"></div>
+      <div class="row"><button id="mconnect">Connect</button><button id="mstop">Stop</button></div>
+    </section>
+    <section>
+      <h2>Session</h2>
+      <div class="row" style="margin-top:0"><button id="rec">Record</button></div>
+      <label>Replay <select id="sessions"></select></label>
+      <div class="row"><button id="replay">Replay</button></div>
+    </section>
+    <section>
+      <h2>Latest frame</h2>
+      <dl id="info"></dl>
+    </section>
+    <section><h2>Log</h2><div id="log"></div></section>
+  </aside>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const api = (path, params) => fetch('/api/' + path + (params ? '?' + new URLSearchParams(params) : '')).then(r => r.json());
+let status = null, lastUrl = null;
+
+function showFrame(f) {
+  const s = f.stats || {};
+  const rows = [
+    ['Frame', f.index], ['Exposure', f.exposure_ns != null ? (f.exposure_ns / 1e9).toFixed(3) + ' s' : '-'],
+    ['ISO', f.iso], ['Focus', f.focus_diopters != null ? f.focus_diopters.toFixed(3) + ' D' : '-'],
+    ['Mean level', s.mean_raw != null ? s.mean_raw.toFixed(1) : '-'], ['Brightest', s.max_raw],
+    ['Saturated', s.saturated_fraction != null ? (s.saturated_fraction * 100).toFixed(2) + ' %' : '-'],
+    ['Source', f.replayed_from ? 'replay' : 'camera ' + f.camera],
+  ];
+  $('info').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v ?? '-'}</dd>`).join('');
+}
+
+function showStatus(s) {
+  status = s;
+  $('stream').textContent = s.camera.streaming ? 'Stop' : 'Start';
+  $('stream').classList.toggle('on', s.camera.streaming);
+  $('rec').textContent = s.recording.session ? `Stop recording (${s.recording.written} frames)` : 'Record';
+  $('rec').classList.toggle('on', !!s.recording.session);
+  $('replay').textContent = s.replaying ? 'Stop replay' : 'Replay';
+  $('conn').textContent = `Camera ${s.camera.id ?? '-'}: ${s.camera.state}` + (s.camera.raw_size ? `, ${s.camera.raw_size}` : '');
+  $('log').textContent = s.log.slice(-12).map(l => { const i = l.indexOf(' '); return new Date(+l.slice(0, i)).toLocaleTimeString() + ' ' + l.slice(i + 1); }).join('\n');
+  if (s.last_frame && !$('info').children.length) showFrame(s.last_frame);
+  showMount(s.mount);
+}
+
+async function refresh() { try { showStatus(await api('status')); } catch (e) { $('conn').textContent = 'Phone not reachable'; } }
+
+function connect() {
+  const ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.binaryType = 'blob';
+  ws.onmessage = e => {
+    if (typeof e.data === 'string') { const m = JSON.parse(e.data); if (m.frame) showFrame(m.frame); if (m.event) refresh(); return; }
+    const url = URL.createObjectURL(e.data);
+    $('img').src = url; $('empty').hidden = true;
+    if (lastUrl) URL.revokeObjectURL(lastUrl); lastUrl = url;
+  };
+  ws.onclose = () => setTimeout(connect, 2000);
+  const ping = setInterval(() => ws.readyState === 1 ? ws.send('ping') : clearInterval(ping), 3000);
+}
+
+async function init() {
+  const cams = (await api('cameras')).cameras;
+  $('camera').innerHTML = cams.map(c => `<option value="${c.id}" ${c.id === '2' ? 'selected' : ''}>ID ${c.id}, ${c.facing}, to ${(c.exposure_max_ns / 1e9).toFixed(1)} s</option>`).join('');
+  const sessions = (await api('sessions')).sessions.filter(s => s.frames > 0);
+  $('sessions').innerHTML = sessions.map(s => `<option value="${s.name}">${s.name} (${s.frames})</option>`).join('') || '<option value="">none recorded</option>';
+  await refresh();
+  if (status) { $('exp').value = status.settings.exposure_ms / 1000; $('iso').value = status.settings.iso; $('focus').value = status.settings.focus_diopters; }
+  try { const p = await api('pointing'); if (p.optic) $('optic').value = p.optic; } catch (e) {}
+  refreshTonight(); refreshPointing();
+  connect(); setInterval(refresh, 2000);
+}
+
+let point = null, selected = null;
+const fmtTime = ms => ms ? new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+
+async function refreshPointing() {
+  try { point = await api('pointing'); } catch (e) { return; }
+  const p = point, rows = [];
+  if (p.error) rows.push(['Sensors', p.error]);
+  else {
+    rows.push(['Camera points', `alt ${p.alt.toFixed(1)}°, az ${p.az.toFixed(1)}°`]);
+    rows.push(['Sky position', `RA ${(p.ra / 15).toFixed(2)} h, Dec ${p.dec.toFixed(1)}°`]);
+    rows.push(['Compass', p.synced ? `synced (${p.sync_az_deg.toFixed(1)}° correction)` : 'not synced: about 5-15° uncertain']);
+    if (p.sun_warning) rows.push(['<span class="warn">SUN</span>', `<span class="warn">within ${p.sun_separation_deg.toFixed(0)}° of the Sun. Turn away.</span>`]);
+    if (p.target) {
+      const t = p.target;
+      rows.push(['Target', t.label]);
+      rows.push(['Off by', `${t.off_deg.toFixed(1)}°`]);
+      rows.push(['Move', `${t.turn_az_deg >= 0 ? 'right' : 'left'} ${Math.abs(t.turn_az_deg).toFixed(1)}°, ${t.tilt_deg >= 0 ? 'up' : 'down'} ${Math.abs(t.tilt_deg).toFixed(1)}°`]);
+      if (t.below_horizon) rows.push(['', '<span class="warn">below the horizon</span>']);
+      if (t.near_sun) rows.push(['', '<span class="warn">too close to the Sun</span>']);
+    }
+  }
+  $('point').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  drawGuide();
+}
+
+function drawGuide() {
+  const img = $('img'), arrow = $('arrow'), mark = $('mark'), guide = $('guide');
+  const t = point && point.target;
+  if (!t || !img.naturalWidth) { arrow.style.display = mark.style.display = guide.style.display = 'none'; return; }
+  guide.style.display = 'block';
+  guide.innerHTML = `${t.label}: ${t.off_deg.toFixed(1)}° away` + (point.sun_warning ? ' <span class="warn">SUN NEAR</span>' : '');
+  if (t.pixel_x != null) {
+    // The preview is the RAW frame shrunk by 4.
+    const r = img.getBoundingClientRect(), v = $('view').getBoundingClientRect();
+    mark.style.left = (r.left - v.left + t.pixel_x / 4096 * r.width) + 'px';
+    mark.style.top = (r.top - v.top + t.pixel_y / 3072 * r.height) + 'px';
+    mark.style.display = 'block'; arrow.style.display = 'none';
+  } else {
+    mark.style.display = 'none'; arrow.style.display = 'block';
+    arrow.firstElementChild.style.transform = `rotate(${t.image_arrow_deg}deg)`;
+  }
+}
+
+async function refreshTonight() {
+  const d = await api('tonight', { optic: $('optic').value, limit: 40 });
+  const dk = d.darkness;
+  $('dark').textContent = `Sky: ${dk.state}. Moon ${dk.moon_alt > 0 ? 'up' : 'down'}, ${(dk.moon_illumination * 100).toFixed(0)}% lit.` + (dk.dark_end_ms ? ` Dark until ${fmtTime(dk.dark_end_ms)}.` : '');
+  const now = d.targets.filter(t => t.up_now), later = d.targets.filter(t => !t.up_now);
+  const row = (t, cls) => `<tr class="${cls}${t.id === selected ? ' sel' : ''}" data-id="${t.id}" title="${t.notes.join('; ')}"><td>${t.label}</td><td>${t.type}</td><td>${t.alt.toFixed(0)}°</td><td>${cls ? 'best ' + fmtTime(t.best_time_ms) : (t.mag < 90 ? 'mag ' + t.mag.toFixed(1) : '')}</td></tr>`;
+  $('tonight').innerHTML = '<table>' + (now.length ? '<tr class="h"><td colspan="4">Up now</td></tr>' + now.map(t => row(t, '')).join('') : '') +
+    (later.length ? '<tr class="h"><td colspan="4">Later tonight</td></tr>' + later.map(t => row(t, 'later')).join('') : '') + '</table>';
+  $('tonight').querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = async () => {
+    selected = tr.dataset.id; const r = await api('target', { id: selected }); if (r.result !== 'set') alert(r.result); refreshTonight(); refreshPointing();
+  });
+}
+
+function showMount(m) {
+  if (!m) return;
+  let s = `Mount: ${m.state}`;
+  if (m.pan_deg != null) s += `. Pan ${m.pan_deg.toFixed(2)}°, tilt ${m.tilt_deg.toFixed(2)}°, ${m.supply_volts.toFixed(1)} V` + (m.fault !== 'none' ? `. Fault: ${m.fault}` : '');
+  $('mountstate').textContent = s;
+}
+
+$('optic').onchange = () => api('optic', { id: $('optic').value }).then(refreshTonight);
+$('sync').onclick = async () => { if (!selected) return alert('Pick a target in the Tonight list, centre it in the picture, then press Sync.'); const r = await api('sync', { id: selected }); alert(r.result); refreshPointing(); };
+$('unsync').onclick = () => api('sync', { clear: 1 }).then(refreshPointing);
+$('cleartarget').onclick = () => { selected = null; api('target', { clear: 1 }).then(() => { refreshTonight(); refreshPointing(); }); };
+$('mconnect').onclick = () => api('mount/connect').then(r => $('mountstate').textContent = 'Mount: ' + r.result);
+$('mstop').onclick = () => api('mount/stop');
+$('img').addEventListener('load', drawGuide);
+window.addEventListener('resize', drawGuide);
+setInterval(refreshPointing, 1000);
+setInterval(refreshTonight, 60000);
+
+const apply = () => api('settings', { exposure_ms: $('exp').value * 1000, iso: $('iso').value, focus: $('focus').value });
+$('open').onclick = () => api('open', { camera: $('camera').value }).then(refresh);
+$('close').onclick = () => api('close').then(refresh);
+$('apply').onclick = () => apply().then(refresh);
+$('stream').onclick = async () => { await apply(); await api(status?.camera.streaming ? 'stop' : 'start'); refresh(); };
+$('snap').onclick = async () => { await apply(); api('snap'); };
+$('dng').onclick = async () => { await apply(); api('snap', { dng: 1 }); };
+$('rec').onclick = () => api('record', { on: status?.recording.session ? 0 : 1 }).then(refresh);
+$('replay').onclick = () => (status?.replaying ? api('replay', { stop: 1 }) : api('replay', { session: $('sessions').value, interval_ms: 1000 })).then(refresh);
+$('night').onclick = () => $('night').classList.toggle('on', document.body.classList.toggle('night'));
+init();
+</script>
+</body>
+</html>

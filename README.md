@@ -6,7 +6,7 @@ A OnePlus 12R sits on a motorised two-axis head and looks through a 12x50 monocu
 
 ## Status
 
-Planning finished on 2026-12-29. Nothing is built or tested yet. Start with [docs/HANDOVER.md](docs/HANDOVER.md).
+Early build, as of 2026-12-30. The Android app captures RAW frames with manual exposures up to 30 s, shows them live on a web page, logs the motion sensors and records sessions; this has been tried on the phone, indoors only. It also has the sky maths, sensor pointing with on-screen guidance and a ranked "Tonight" list, tested in code. The mount firmware is written, compiles, and its motion logic is tested on a computer, but no hardware exists yet. Nothing has been pointed at the sky. Start with [docs/HANDOVER.md](docs/HANDOVER.md).
 
 ## Layout
 
