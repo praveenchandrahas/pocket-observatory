@@ -28,7 +28,11 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 Needs a JDK (21 used here) and the Android SDK, with `ANDROID_HOME` set. The 12R asks for confirmation on its own screen at every install, and the camera permission has to be granted on the phone too: `adb` is not allowed to grant it on this phone.
 
-Open the app once on the phone. It shows the address to open in a browser, for example `http://192.168.1.20:8080`.
+Open the app once on the phone, then open **`http://pocket.local:8080`** in a browser on any device on the same Wi-Fi or on the phone's hotspot. The app answers multicast DNS for that name with whatever address it has at the moment, so nothing needs changing when the network does.
+
+If the name does not open (some campus and hotel networks block multicast), use the address the phone shows, for example `http://192.168.0.8:8080`. Tapping the phone's screen lights it and shows a QR code of that address for a minute, for the iPad's camera. The notification and `/api/status` (`addresses`, `lan_name`) give it too. Only Wi-Fi and hotspot addresses are listed; mobile data and the 12R's `vgate0` tunnel are left out.
+
+**Screen off:** on the 12R the rig stops answering a few minutes after the screen goes off, even with its foreground service, wake lock and battery-optimisation exemption. OnePlus freezes the whole app. Fix: App info → Battery → *Allow background activity* (the phone's screen has a link to it). Until that is confirmed, keep the app open on the phone's screen.
 
 **There is no login.** Anyone on the same network can see the pictures and change the settings. Use it only on a network you trust.
 
@@ -130,3 +134,4 @@ The phone refuses nothing: the Sun warning appears when the camera is within 20 
 - After a long exposure the camera stays on that slow rhythm for a while: the first request after a 30 s frame took about 9 s to answer, and requests sent sooner were dropped. Allow for this when switching from long frames to short ones.
 - With white balance switched off, the phone reports colour gains of 1. The preview uses rough daylight gains instead, so its colours are approximate.
 - The lens reports focus 0 (infinity) when asked, but its calibration is only approximate. Real infinity focus has to be found on a star.
+- With the screen off and the phone in deep Doze, OnePlus freezes the app's whole cgroup (`/sys/fs/cgroup/apps/uid_<uid>/cgroup.freeze` = 1). Android itself says the process is not frozen, the wake lock is "held" (OnePlus keeps releasing it), and being on the battery whitelist (`dumpsys deviceidle whitelist +<package>`) does not help. Found 2027-01-01 with `dumpsys deviceidle force-idle`.

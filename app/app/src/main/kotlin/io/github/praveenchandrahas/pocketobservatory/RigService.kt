@@ -16,11 +16,13 @@ import io.github.praveenchandrahas.pocketobservatory.camera.Preview
 import io.github.praveenchandrahas.pocketobservatory.camera.RawFrame
 import io.github.praveenchandrahas.pocketobservatory.core.MountProtocol
 import io.github.praveenchandrahas.pocketobservatory.mount.MountLink
+import io.github.praveenchandrahas.pocketobservatory.net.Lan
+import io.github.praveenchandrahas.pocketobservatory.net.LanAddress
+import io.github.praveenchandrahas.pocketobservatory.net.LanName
 import io.github.praveenchandrahas.pocketobservatory.sensors.SensorLogger
 import io.github.praveenchandrahas.pocketobservatory.session.SessionRecorder
 import io.github.praveenchandrahas.pocketobservatory.web.WebServer
 import java.io.File
-import java.net.NetworkInterface
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import org.json.JSONArray
@@ -45,6 +47,7 @@ class RigService : Service() {
   lateinit var sky: SkyState; private set
   lateinit var mount: MountLink; private set
   private var web: WebServer? = null
+  private var lanName: LanName? = null
   private var wakeLock: PowerManager.WakeLock? = null
   private val render = Executors.newSingleThreadExecutor()
   private val rendering = AtomicBoolean(false)
@@ -65,12 +68,7 @@ class RigService : Service() {
     super.onCreate()
     val nm = getSystemService(NotificationManager::class.java)
     nm.createNotificationChannel(NotificationChannel("rig", "Rig running", NotificationManager.IMPORTANCE_LOW))
-    val note = Notification.Builder(this, "rig")
-      .setContentTitle("Pocket Observatory")
-      .setContentText("Rig running. Open http://${localAddresses().firstOrNull() ?: "phone"}:$PORT")
-      .setSmallIcon(android.R.drawable.ic_menu_camera)
-      .setOngoing(true)
-      .build()
+    val note = notification(Lan.addresses())
     if (Build.VERSION.SDK_INT >= 34) startForeground(1, note, ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA)
     else startForeground(1, note)
 
@@ -81,6 +79,10 @@ class RigService : Service() {
     sky = SkyState(this, sensors)
     mount = MountLink(this, ::event)
     web = WebServer(PORT, this).apply { start(0, true) }
+    lanName = LanName(this) { addrs ->
+      nm.notify(1, notification(addrs))
+      event("network: ${addrs.joinToString { "${it.iface} ${it.text}" }.ifEmpty { "no Wi-Fi or hotspot" }}")
+    }.apply { start() }
     instance = this
     event("service started on port $PORT")
   }
@@ -91,6 +93,7 @@ class RigService : Service() {
     instance = null
     replaying = false
     web?.stop()
+    lanName?.stop()
     mount.shutdown()
     camera?.shutdown()
     sensors.shutdown()
@@ -223,6 +226,8 @@ class RigService : Service() {
     o.put("elapsed_ns", SystemClock.elapsedRealtimeNanos())
     o.put("wall_ms", System.currentTimeMillis())
     o.put("addresses", JSONArray(localAddresses()))
+    o.put("lan_name", JSONObject().put("host", LanName.HOST).put("port", PORT)
+      .put("answered", lanName?.answered ?: 0).put("error", lanName?.lastError ?: JSONObject.NULL))
     o.put("mount", mountStatus())
     o.put("log", JSONArray(synchronized(log) { log.toList() }))
     return o
@@ -276,11 +281,18 @@ class RigService : Service() {
     return "sent"
   }
 
-  fun localAddresses(): List<String> = try {
-    NetworkInterface.getNetworkInterfaces().toList()
-      .filter { it.isUp && !it.isLoopback }
-      .flatMap { it.inetAddresses.toList() }
-      .filter { it is java.net.Inet4Address }
-      .mapNotNull { it.hostAddress }
-  } catch (e: Exception) { emptyList() }
+  /** The phone's addresses on Wi-Fi or its own hotspot; mobile data and tunnels are left out. */
+  fun localAddresses(): List<String> = Lan.addresses().map { it.text }
+
+  private fun notification(addrs: List<LanAddress>): Notification =
+    Notification.Builder(this, "rig")
+      .setContentTitle("Pocket Observatory")
+      .setContentText(
+        if (addrs.isEmpty()) "Rig running. Join Wi-Fi or turn on the hotspot to reach it."
+        else "Open http://${LanName.HOST}:$PORT or http://${addrs.first().text}:$PORT"
+      )
+      .setSmallIcon(android.R.drawable.ic_menu_camera)
+      .setOngoing(true)
+      .setOnlyAlertOnce(true)
+      .build()
 }
