@@ -67,6 +67,8 @@ Not done:
 - Dark frames at ISO 800 and 3200, 2 to 30 s (2026-12-30, `docs/device-12r.md`).
 - Mount firmware (2026-12-30, see `firmware/README.md`): written, compiles for the ESP32, and its motion logic passes 13 tests on the computer. Never run on hardware.
 - The sky simulator was set aside at the user's request on 2026-12-30.
+- Reaching the app (2027-01-01): `http://pocket.local:8080` from any device on the same Wi-Fi or hotspot (the app answers mDNS itself), with the live address and a QR code on the phone's screen as a fallback. Tested from the Linux laptop; untested from the iPad.
+- OnePlus freezes the app with the screen off, even with the foreground service, the wake lock and Android's battery exemption. *Allow background activity* in the app's battery settings is the likely fix; see `app/README.md`.
 - The GitHub repo was created on 2026-12-30: https://github.com/praveenchandrahas/pocket-observatory (public).
 - No monocular in hand, so nothing that depends on its dimensions has been designed.
 

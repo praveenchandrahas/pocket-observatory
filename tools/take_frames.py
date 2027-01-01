@@ -8,7 +8,7 @@ import argparse, json, sys, time, urllib.request
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--host", default="localhost:18080", help="phone address, or an adb-forwarded port")
+    ap.add_argument("--host", default="localhost:18080", help="phone address: pocket.local:8080 on the same network, or an adb-forwarded port")
     ap.add_argument("--camera", default="2")
     ap.add_argument("--iso", type=int, nargs="+", default=[800])
     ap.add_argument("--exposure", type=float, nargs="+", default=[2.0], help="seconds")
