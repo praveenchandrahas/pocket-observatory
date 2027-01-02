@@ -4,6 +4,8 @@ A home-built smart telescope: tap a target, the rig finds it, and the picture bu
 
 A OnePlus 12R sits on a motorised two-axis head and looks through a 12x50 monocular. The phone points the head, tracks the sky and stacks short exposures live. You watch and control it from any browser on the same network.
 
+**Documentation:** https://praveenchandrahas.github.io/pocket-observatory/, with a [user guide](https://praveenchandrahas.github.io/pocket-observatory/#guide) and a [developer guide](https://praveenchandrahas.github.io/pocket-observatory/#developer). Both cover what is built and what is planned.
+
 ## Status
 
 Early build, as of 2026-12-30. The Android app captures RAW frames with manual exposures up to 30 s, shows them live on a web page, logs the motion sensors and records sessions; this has been tried on the phone, indoors only. It also has the sky maths, sensor pointing with on-screen guidance and a ranked "Tonight" list, tested in code. The mount firmware is written, compiles, and its motion logic is tested on a computer, but no hardware exists yet. Nothing has been pointed at the sky. Start with [docs/HANDOVER.md](docs/HANDOVER.md).
