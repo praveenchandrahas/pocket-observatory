@@ -57,27 +57,36 @@ class StackTest {
   }
 
   /**
-   * Every change that made the hot-pixel filter catch more also risks it eating the cores of
-   * sharply focused stars. Measured: at PSF sigma 0.4 mosaic px about 50 pixels in the frame are
-   * replaced and 99 % of the light around bright stars is kept; at 1.3, 5 pixels and 100 %.
+   * The hot-pixel test must not eat sharp stars, and faint sharp stars are the hard case: their
+   * touching pixels are only a few noise levels up, so noise can make them look unraised. Light
+   * is measured with the sky taken off, over faint stars (flux 800 to 1500) away from the edges.
+   * Measured: at PSF sigma 0.5 mosaic px 100 of 101 found and the worst tenth keep 99 % of their
+   * light; at 0.4 (sharper than a phone lens is likely to give) 84 of 89, worst tenth 86 %.
    */
-  @Test fun sharpStarsSurviveHotPixelFixing() {
-    for (psf in listOf(0.4, 0.6, 0.8)) {
-      val sky = FakeSky(psfSigma = psf, hotPixels = 0)
+  @Test fun faintSharpStarsSurviveHotPixelFixing() {
+    for (psf in listOf(0.4, 0.5, 0.6, 0.8)) {
+      val sky = FakeSky(psfSigma = psf, hotPixels = 0, starCount = 300, seed = 3)
       val m = sky.frame()
       val p = m.toPlanes(); val p0 = m.toPlanes(fixHotPixels = false)
-      val det = StarFinder.detect(p.luminance(), p.width, p.height)
-      val bright = sky.stars.filter { it.flux >= 3000 }
-      val found = bright.count { st -> det.stars.any { hypot(it.x - half(st.x), it.y - half(st.y)) < 1.0 } }
       val l = p.luminance(); val l0 = p0.luminance()
-      var kept = 0.0; var total = 0.0
-      for (st in bright) {
+      val det = StarFinder.detect(l, p.width, p.height, maxStars = 1000)
+      val det0 = StarFinder.detect(l0, p0.width, p0.height, maxStars = 1000)
+      val faint = sky.stars.filter { it.flux < 1500 && it.x > 30 && it.y > 30 && it.x < sky.width - 30 && it.y < sky.height - 30 }
+      fun found(d: Detection) = faint.count { st -> d.stars.any { hypot(it.x - half(st.x), it.y - half(st.y)) < 1.0 } }
+      val kept = faint.map { st ->
         val cx = half(st.x).toInt(); val cy = half(st.y).toInt()
-        for (dy in -2..2) for (dx in -2..2) { kept += l[(cy + dy) * p.width + cx + dx]; total += l0[(cy + dy) * p.width + cx + dx] }
+        var a = 0.0; var b = 0.0
+        for (dy in -2..2) for (dx in -2..2) { val i = (cy + dy) * p.width + cx + dx; a += l[i] - sky.sky; b += l0[i] - sky.sky }
+        a / b
+      }.sorted()
+      val tenth = kept[kept.size / 10]
+      println("PSF sigma $psf: ${p.hotPixelsFixed} pixels replaced; faint stars found ${found(det)} of ${found(det0)} found without fixing; worst tenth keep ${"%.3f".format(tenth)} of their light")
+      if (psf >= 0.5) {
+        assertTrue("PSF $psf: ${found(det)} of ${found(det0)} found", found(det) >= found(det0) - 1)
+        assertTrue("PSF $psf: worst tenth keep $tenth", tenth > 0.95)
+      } else {
+        assertTrue("PSF $psf: ${found(det)} of ${found(det0)} found", found(det) >= 0.9 * found(det0))
       }
-      println("PSF sigma $psf: ${p.hotPixelsFixed} pixels replaced, $found of ${bright.size} bright stars found, ${"%.3f".format(kept / total)} of their light kept")
-      assertEquals("PSF $psf", bright.size, found)
-      assertTrue("PSF $psf: light kept ${kept / total}", kept / total > 0.98)
     }
   }
 
@@ -186,6 +195,19 @@ class StackTest {
     assertEquals(1, stack.frames); assertEquals(2, stack.rejectedFrames)
   }
 
+  /** A reference that nothing matches (here a different star field) gives way to the next frame. */
+  @Test fun aLoneReferenceThatNothingMatchesIsReplaced() {
+    val wrong = FakeSky(seed = 31); val right = FakeSky(seed = 32)
+    val stack = LiveStack()
+    assertEquals("reference", stack.add(wrong.frame(noiseSeed = 1)).reason)
+    assertEquals("reference (the previous one matched nothing)", stack.add(right.frame(noiseSeed = 2)).reason)
+    assertEquals("ok", stack.add(right.frame(3.0, -2.0, noiseSeed = 3)).reason)
+    // Once two frames are stacked, a frame that doesn't fit is refused instead.
+    val r = stack.add(wrong.frame(noiseSeed = 4))
+    assertFalse(r.accepted)
+    assertEquals(2, stack.frames)
+  }
+
   @Test fun renderPutsTheSkyNearTheChosenBrightness() {
     val sky = FakeSky(seed = 17)
     val stack = LiveStack()
@@ -197,6 +219,12 @@ class StackTest {
     val med = greens[greens.size / 2]
     assertTrue("median green $med, wanted about 51", med in 35..70)
     assertTrue("brightest stars reach near white", greens.last() > 200)
+    // The sky comes out grey, on average as well as at the median: white balance makes red and
+    // blue noisier than green, which the brightening curve would otherwise turn into a cast.
+    val skyPx = img.pixels.filter { ((it shr 8) and 0xFF) < med + 30 }
+    val mean = (0 until 3).map { c -> skyPx.map { (it shr (16 - 8 * c)) and 0xFF }.average() }
+    println("sky mean R, G, B: ${mean.joinToString { "%.1f".format(it) }}")
+    assertTrue("sky mean R, G, B $mean", mean.max() - mean.min() < 4)
   }
 
   // ---- real 12R dark frames, only where the recorded session exists on this machine ----
@@ -233,13 +261,15 @@ class StackTest {
       val without = StarFinder.detect(p0.luminance(), p0.width, p0.height, maxStars = 100_000).stars.size
       println("%s ISO %d %.0f s: %d hot pixels fixed, false stars %d (%d unfixed), brightest false flux %.0f, noise %.2f; planes %d ms, detect %d ms (JVM, not the phone)"
         .format(raw.name, iso, exp, p.hotPixelsFixed, with.stars.size, without, with.stars.firstOrNull()?.flux ?: 0f, with.noise, (t1 - t0) / 1_000_000, (t2 - t1) / 1_000_000))
-      // What is left are faint clusters of warm pixels just under the hot-pixel threshold, which
-      // only show because a dark frame's noise is far below any sky's. At ISO 3200 there are
-      // dozens; alignsSyntheticStarsOnRealDarkFrames checks they don't pull the alignment. A
-      // hot-pixel map made from dark frames would remove them; not built yet.
-      // Measured on the 30 Dec darks: 91-97 % removed at ISO 800, 72-87 % at ISO 3200.
-      assertTrue("${raw.name}: ${with.stars.size} false stars left of $without", with.stars.size * 3 <= without)
-      if (iso <= 800) assertTrue("${raw.name}: ${with.stars.size} false stars at ISO $iso", with.stars.size <= 15)
+      // What is left are faint warm pixels, alone or in clusters, that the per-frame test can't
+      // tell from a faint sharp star: it is tuned to keep stars (see
+      // faintSharpStarsSurviveHotPixelFixing), so some get through. They only show because a dark
+      // frame's noise is far below any sky's; alignsSyntheticStarsOnRealDarkFrames and
+      // smallShiftsWithFewStarsOnRealDarkFrames check they don't pull the alignment. A hot-pixel
+      // map made from dark frames would remove them; not built yet.
+      // Measured on the 30 Dec darks: 78-92 % removed at ISO 800, 67-76 % at ISO 3200.
+      assertTrue("${raw.name}: ${with.stars.size} false stars left of $without", with.stars.size * 2 <= without)
+      if (iso <= 800) assertTrue("${raw.name}: ${with.stars.size} false stars at ISO $iso", with.stars.size <= 40)
       checked++
     }
     assertTrue(checked > 0)

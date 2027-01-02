@@ -132,6 +132,8 @@ function showStatus(s) {
 }
 
 function showStack(st) {
+  // After a reset the old picture no longer exists on the phone either.
+  if (st.frames === 0 && urls.stack) { URL.revokeObjectURL(urls.stack); urls.stack = null; if (viewMode === 'stack') showImage(); }
   $('stackon').textContent = st.enabled ? 'Stop stacking' : 'Start stacking';
   $('stackon').classList.toggle('on', !!st.enabled);
   const l = st.last || {}, ms = l.ms || {};

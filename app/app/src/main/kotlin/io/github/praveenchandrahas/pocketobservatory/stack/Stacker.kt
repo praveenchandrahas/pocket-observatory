@@ -64,7 +64,8 @@ class Stacker(
   private fun process(f: RawFrame) {
     val m = f.meta
     // A mean across different exposures or gains means nothing, so a change starts the stack again.
-    val key = "${f.width}x${f.height} ${m.optLong("exposure_ns")} ns ISO ${m.optInt("iso")}"
+    // Exposure to the millisecond, in case the reported value wobbles (it doesn't in the recorded sessions).
+    val key = "${f.width}x${f.height} ${(m.optLong("exposure_ns") + 500_000) / 1_000_000} ms ISO ${m.optInt("iso")}"
     if (stack.started && key != stackKey) {
       stack.reset(); lastJpeg = null
       onEvent("camera settings changed ($key): stack started again")

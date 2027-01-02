@@ -229,6 +229,7 @@ class LiveStack(val settings: StackSettings = StackSettings()) {
       val o = oy * ow + ox
       if (k > 0) { out[0][o] = sr / k * gains[0]; out[1][o] = sg / k * gains[1]; out[2][o] = sb / k * gains[2]; cov[o] = true }
     }
+    smoothColour(out, cov, ow, oh)
     // Black point a little below the background, so noise is not clipped. The same distance below
     // each channel's own background makes the sky come out neutral grey.
     val black = FloatArray(3); val med = FloatArray(3); val mad = FloatArray(3)
@@ -256,6 +257,54 @@ class LiveStack(val settings: StackSettings = StackSettings()) {
       px[i] = (0xFF shl 24) or (rr shl 16) or (gg shl 8) or bb
     }
     return Rendered(ow, oh, px)
+  }
+
+  /**
+   * Smooths colour but not brightness, in the sky only: each sky pixel becomes the luminance plus
+   * a 5x5 average of the sky's difference from the luminance around it. White balance makes red
+   * and blue noisier than green (the 12R's gains of about 2 and 1.6, and two green pixels per
+   * cell), and the brightening curve turns that into a colour cast and coloured speckle; with this
+   * the sky's noise is grey. Stars (pixels well above the sky) keep their own colour and are left
+   * out of the averages, so their colour doesn't bleed into the sky around them.
+   */
+  private fun smoothColour(out: Array<FloatArray>, cov: BooleanArray, w: Int, h: Int) {
+    val lum = FloatArray(w * h) { (out[0][it] + out[1][it] + out[2][it]) / 3f }
+    val s = sampleCovered(lum, cov)
+    val med = StarFinder.median(s.copyOf(), s.size)
+    for (i in s.indices) s[i] = abs(s[i] - med)
+    val limit = med + 3f * 1.4826f * StarFinder.median(s, s.size)
+    val sky = FloatArray(w * h) { if (cov[it] && lum[it] < limit) 1f else 0f }
+    val tmp = FloatArray(w * h)
+    val weight = sky.copyOf(); boxBlur(weight, tmp, w, h, 2)
+    for (c in 0 until 3) {
+      val d = FloatArray(w * h) { if (sky[it] > 0f) out[c][it] - lum[it] else 0f }
+      boxBlur(d, tmp, w, h, 2)
+      for (i in d.indices) if (sky[i] > 0f) out[c][i] = lum[i] + d[i] / weight[i]
+    }
+  }
+
+  /** In-place box blur of radius [r], rows then columns; edges use the pixels that exist. */
+  private fun boxBlur(a: FloatArray, tmp: FloatArray, w: Int, h: Int, r: Int) {
+    for (y in 0 until h) {
+      val o = y * w; var sum = 0f; var cnt = 0
+      for (x in 0..min(r, w - 1)) { sum += a[o + x]; cnt++ }
+      for (x in 0 until w) {
+        tmp[o + x] = sum / cnt
+        val add = x + r + 1; val drop = x - r
+        if (add < w) { sum += a[o + add]; cnt++ }
+        if (drop >= 0) { sum -= a[o + drop]; cnt-- }
+      }
+    }
+    for (x in 0 until w) {
+      var sum = 0f; var cnt = 0
+      for (y in 0..min(r, h - 1)) { sum += tmp[y * w + x]; cnt++ }
+      for (y in 0 until h) {
+        a[y * w + x] = sum / cnt
+        val add = y + r + 1; val drop = y - r
+        if (add < h) { sum += tmp[add * w + x]; cnt++ }
+        if (drop >= 0) { sum -= tmp[drop * w + x]; cnt-- }
+      }
+    }
   }
 
   private fun sampleCovered(v: FloatArray, cov: BooleanArray): FloatArray {

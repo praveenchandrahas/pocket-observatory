@@ -117,10 +117,13 @@ class RawMosaic(
   }
 
   companion object {
+    // These two trade faint sharp stars against warm pixels. Lower values keep more faint stars
+    // and let more warm pixels through; they are set to keep stars, with a hot-pixel map from
+    // dark frames (not built yet) meant to catch the rest. See StackTest.
     /** A touching pixel raised by less than this fraction of the centre's excess counts as not raised. */
-    const val HOT_NEIGHBOUR_FRACTION = 0.15f
+    const val HOT_NEIGHBOUR_FRACTION = 0.1f
     /** ...or by less than this many times the read noise, whichever is larger. */
-    const val HOT_NEIGHBOUR_SIGMA = 2.5f
+    const val HOT_NEIGHBOUR_SIGMA = 1.5f
   }
 }
 

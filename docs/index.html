@@ -831,7 +831,7 @@ frame = np.fromfile("f000001.raw", dtype="&lt;u2").reshape(3072, 4096)</code></p
   <section class="part band" id="d-tests"><div class="wrap">
     <h2>Tests and CI</h2>
     <div class="figs">
-      <div><b class="big">37</b><span>core tests: Sky 6, Pointing 9, Tonight 4, MountProtocol 3, Stack 15 (6 of them need recorded dark frames that aren't in git, so CI skips them)</span></div>
+      <div><b class="big">38</b><span>core tests: Sky 6, Pointing 9, Tonight 4, MountProtocol 3, Stack 16 (6 of them need recorded dark frames that aren't in git, so CI skips them)</span></div>
       <div><b class="big">13</b><span>firmware motion and message tests, native</span></div>
       <div><b class="big">2</b><span>CI jobs on every push to main and every pull request</span></div>
       <div><b class="big">0</b><span>tests on real hardware or under the sky</span></div>
@@ -882,7 +882,7 @@ frame = np.fromfile("f000001.raw", dtype="&lt;u2").reshape(3072, 4096)</code></p
         <div class="grid2" style="margin-top:8px">
       <div class="card"><h3>Live stacking <span class="tag half">first version written</span></h3><ul>
         <li>Written: hot pixels found and fixed in each frame; stars detected; each frame aligned to the first by shift and rotation (an alt-azimuth head rotates the field slowly, so the corners of a long stack get cropped); outliers such as satellites and aircraft rejected; automatic brightening; the stack pushed over the existing WebSocket.</li>
-        <li>Still planned: a dark-frame library keyed by exposure, ISO and temperature band and a hot-pixel map built from it (at ISO 3200 dozens of faint warm-pixel specks survive the per-frame fix); flats for the monocular.</li>
+        <li>Still planned: a dark-frame library keyed by exposure, ISO and temperature band and a hot-pixel map built from it (warm pixels that survive the per-frame fix show as faint specks, dozens at ISO 3200, and as faint streaks in the stack as the sky drifts); flats for the monocular.</li>
         <li>Written in Kotlin in <code>app/core</code>, so it isn't tied to Android. Whether it needs C++ through the NDK depends on its speed on the phone, which hasn't been measured; on this computer it takes 0.3 to 0.6 s a frame, before rendering.</li>
       </ul></div>
       <div class="card"><h3>Star solving</h3><ul>
