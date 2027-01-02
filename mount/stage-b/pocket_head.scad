@@ -151,7 +151,7 @@ module base() {
         }
         // V race
         rotate_extrude($fn = 192)
-            polygon([[race_r - v_depth - 0.01, 0.01], [race_r + v_depth + 0.01, 0.01], [race_r, -v_depth]]);
+            polygon([[race_r - v_depth - 1, 1], [race_r + v_depth + 1, 1], [race_r, -v_depth]]);
         // well for the turntable boss
         translate([0, 0, kp_floor_top]) cylinder(r = 18, h = 20);
         // kingpin hole and head pocket
@@ -200,9 +200,9 @@ module pm_frame() { rotate(pm_ang) children(); }   // local u = radial, v = late
 module turntable() {
     difference() {
         union() {
-            translate([0, 0, z_tt]) cylinder(r = tt_r, h = tt_t - 5);
-            translate([0, 0, z_T - 5 - 0.01]) cylinder(r1 = tt_r, r2 = tt_r - 5, h = 5.01);   // chamfer: room for the phone at 95 deg
-            translate([0, 0, tt_boss_z0]) cylinder(r = tt_boss_r, h = z_tt - tt_boss_z0 + 0.01);
+            // plate, with a 5 mm chamfer on the top edge: room for the phone at 95 deg
+            rotate_extrude() polygon([[0, z_tt], [tt_r, z_tt], [tt_r, z_T - 5], [tt_r - 5, z_T], [0, z_T]]);
+            translate([0, 0, tt_boss_z0]) cylinder(r = tt_boss_r, h = z_tt - tt_boss_z0 + 2);
         }
         // bearing bores: upper from the top, lower from the bottom, shoulder between
         sh0 = lo_608_z + b608_w + pan_float;          // shoulder underside
@@ -211,7 +211,7 @@ module turntable() {
         translate([0, 0, tt_boss_z0 - 1]) cylinder(d = b608_od, h = sh0 - tt_boss_z0 + 1);
         translate([0, 0, -30]) cylinder(d = 16, h = 60);
         // notch for the pan motor
-        pm_frame() translate([notch_u0, -33, z_tt - 1]) cube([60, 66, tt_t + 2]);
+        pm_frame() translate([notch_u0, -34, z_tt - 1]) cube([60, 68, tt_t + 2]);
         // pan motor mount screws (self-tapping, M4 x 10)
         pm_frame() for (s = [-1, 1]) translate([64, s * 20, z_tt + 3]) cylinder(d = m4_tap, h = 10);
         // arm foot screws, heads recessed in the underside
@@ -282,7 +282,7 @@ module arm() {
             // bearing boss
             translate([xw - boss_len, 0, z_A]) along_x() cylinder(r = boss_r, h = boss_len);
             // back plate below the motor, boxes the lower arm
-            translate([xw - fl_depth - 4, -arm_half_w, z_T]) cube([4.01, 2 * arm_half_w, z_A - tm_c - nema_w / 2 - 3 - z_T]);
+            translate([xw - fl_depth - 4, -arm_half_w, z_T]) cube([5, 2 * arm_half_w, z_A - tm_c - nema_w / 2 - 3 - z_T]);
             // foot
             difference() {
                 translate([foot_x0, -arm_half_w, z_T]) cube([xw - foot_x0, 2 * arm_half_w, foot_t]);
@@ -396,7 +396,7 @@ module phone_strut() {
 }
 
 // ================= electronics tray (rotates in pan) =================
-function tray_holes() = [[-52, 40], [-24, 40], [-52, 64], [-24, 64]];
+function tray_holes() = [[-50, 40], [-24, 40], [-50, 62], [-24, 62]];
 module elec_tray() {
     x0 = -62; y0 = 33; w = 48; d = 38; h = 24;
     difference() {

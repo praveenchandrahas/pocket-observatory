@@ -5,7 +5,8 @@
     python3 check.py --sweep    sweep only (reuses the exported check groups)
 
 Part checks: closed (every edge shared by exactly two faces, in opposite directions),
-one body, lowest point on z = 0, volume.
+one body, no sliver edges under 0.05 mm (print services' mesh checkers call these gaps),
+lowest point on z = 0, volume.
 Clearance: the tilting group (drum, saddle, jaw, strut, optic and phone stand-ins) against
 the pan-rotating group (turntable, arm, motors, screw heads, electronics) and against the
 fixed group (base, tripod plate), for altitudes -5..95 and several pan angles; and the
@@ -93,7 +94,10 @@ def solid_report(tris):
     bodies = len({find(a) for a in np.unique(f)})
     vol = float(np.einsum("ij,ij->i", tris[:, 0], np.cross(tris[:, 1], tris[:, 2])).sum() / 6)
     lo, hi = tris.reshape(-1, 3).min(0), tris.reshape(-1, 3).max(0)
-    return closed, bodies, vol, lo, hi
+    # sliver edges: a print service that welds vertices within a tolerance reports these as gaps
+    L = np.linalg.norm(np.stack([tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 1], tris[:, 0] - tris[:, 2]], 1), axis=2)
+    slivers = int((L < 0.05).sum())
+    return closed, bodies, vol, lo, hi, slivers
 
 
 # ---------- distances ----------
@@ -213,12 +217,12 @@ def parts_check():
         openscad(tmp, part=p)
         tris = read_stl(tmp)
         write_binary_stl(os.path.join(STL, p + ".stl"), tris)
-        closed, bodies, vol, lo, hi = solid_report(tris)
-        good = closed and bodies == 1 and abs(lo[2]) < 1e-3 and vol > 0
+        closed, bodies, vol, lo, hi, slivers = solid_report(tris)
+        good = closed and bodies == 1 and abs(lo[2]) < 1e-3 and vol > 0 and slivers == 0
         ok &= good
         size = hi - lo
         rows.append((p, q, closed, bodies, lo[2], vol / 1000, size, os.path.getsize(os.path.join(STL, p + ".stl"))))
-        print(f"  {p:16s} x{q}  closed={closed} bodies={bodies} zmin={lo[2]:+.3f} "
+        print(f"  {p:16s} x{q}  closed={closed} bodies={bodies} slivers={slivers} zmin={lo[2]:+.3f} "
               f"vol={vol/1000:7.1f} cm3  size={size[0]:.0f}x{size[1]:.0f}x{size[2]:.0f} mm  "
               f"{os.path.getsize(os.path.join(STL, p + '.stl'))//1024} KiB  {'ok' if good else 'FAIL'}")
     return ok, rows

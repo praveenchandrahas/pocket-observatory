@@ -22,7 +22,7 @@ A motorised alt-azimuth head for the phone plus an optic: the Cason 12x50 monocu
 
 `python3 check.py` re-exports every STL and runs the checks. It needs numpy and OpenSCAD only; it takes about 9 minutes.
 
-- Every part is a closed solid, one body, lowest point on z = 0, in its print orientation.
+- Every part is a closed solid, one body, with no sliver edges under 0.05 mm, lowest point on z = 0, in its print orientation.
 - Clearances, with stand-ins for both motors, pulleys, idlers, screw heads, nuts, the electronics, the phone in a thick case (170 x 85 x 14 mm, lens 25 mm from the camera end and from one long edge, est), the Cason (65 x 80 x 180 mm) and a 45 cm tube (80 mm across, 0.7 kg) with the phone on its eyepiece:
   - everything that tilts against everything that pans and everything fixed: at altitudes −5, 10, 25, 40, 55, 66, 70, 80, 85, 90 and 95 degrees, and 12 pan angles;
   - everything that pans against the fixed base, at 12 pan angles;
@@ -58,6 +58,29 @@ Balance (est, `python3 mass.py`): with a 2 kg load on the saddle, the centre of 
 
 The arm is 217 mm long. On a 200 x 200 mm bed it fits on the diagonal (calc: (217 + 58) / √2 = 194 mm); on a larger bed it lies straight.
 
+## Price seen (Zbotic instant quote, 2027-01-02)
+
+Each file was uploaded to zbotic.in's instant quote with the settings above (PETG, black, 0.20 mm, 4 walls, 40 % infill). Prices include 18 % GST; delivery was shown as about 7 to 8 days, and shipping was not shown before checkout. Nothing was ordered. The prices are for this draft, with placeholder sizes.
+
+| File | Price | Weight | Print time |
+|---|---|---|---|
+| base | ₹713 | 244 g | 7.2 h |
+| arm | ₹599 | 211 g | 5.9 h |
+| turntable | ₹321 | 130 g | 2.8 h |
+| drum | ₹296 | 102 g | 2.9 h |
+| saddle | ₹258 | 93 g | 2.4 h |
+| pan_motor_mount | ₹119 | 26 g | 1.3 h |
+| tripod_plate | ₹106 | 30 g | 1.0 h |
+| coupon | ₹98 | 28 g | 1.0 h |
+| rail_jaw | ₹83 | 23 g | 0.8 h |
+| phone_strut | ₹62 | 15 g | 0.6 h |
+| elec_tray | ₹56 | 12 g | 0.5 h |
+| tilt_spacer | ₹32 | 1 g | 0.3 h |
+| pan_spacer | ₹18 | 0.2 g | 0.1 h |
+| **Total** | **₹2,761** | **916 g** | **27 h** |
+
+Zbotic's upload check labels most of these files "Printable" with "Minor mesh gaps" and offers "Repair automatically". The rail jaw and the spacers get no such label. `check.py` finds every file closed and consistently oriented, with no sliver edges and no pinch points, even matching vertices exactly in float32. The label's cause is not known; ask Zbotic before a real order.
+
 ## Parts
 
 | File | What it is | Size as printed (mm) | Solid volume |
@@ -76,7 +99,7 @@ The arm is 217 mm long. On a 200 x 200 mm bed it fits on the diagonal (calc: (21
 | `pan_spacer.stl` | 2 mm spacer between the pan bearings' inner rings | 12 x 12 x 2 | 0.1 cm³ |
 | `coupon.stl` | 608 seats 22.05 / 22.15 / 22.25, M8 head and 1/4 inch nut pockets, motor boss, M4 hole | 150 x 32 x 9 | 31 cm³ |
 
-About 1,130 cm³ solid, 1.4 kg if solid. At 4 walls and 40 % infill, expect roughly 0.9 kg of PETG (est).
+About 1,130 cm³ solid, 1.4 kg if solid. Sliced at 4 walls and 40 % infill: 916 g of PETG (Zbotic's slicer, above).
 
 ## Hardware
 
