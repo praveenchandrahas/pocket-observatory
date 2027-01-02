@@ -13,7 +13,7 @@ Early build, as of 2027-01-02. Nothing has been pointed at the sky yet.
 | Part | State |
 |---|---|
 | RAW capture, 0.1 to 30 s exposures on camera ID 2 | Works on the phone, indoors |
-| Live picture in any browser at `http://pocket.local:8080`, QR fallback | Works on the phone; not yet tried from an iPad |
+| Live picture in any browser at `http://pocket.local:8080`, QR fallback | Works: used from a laptop browser at `pocket.local`; not yet tried from an iPad |
 | Recording sessions (frames and motion sensors) and replaying them | Works on the phone |
 | Sky maths: stars, Sun, Moon, planets | Tested against astropy |
 | Sensor pointing with one-tap sync, arrows to a target, the Tonight list | Tested in code, never under the sky |
