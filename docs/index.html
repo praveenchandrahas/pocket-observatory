@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Observatory docs</title>
+<meta name="claude:search" content="Documentation for Pocket Observatory, a home-built smart telescope made from an Android phone, a monocular and a motorised head, viewed from any browser. Two views: a friendly user guide (setup, the remote screen, a first night, troubleshooting) and a developer reference (architecture, build, HTTP and Bluetooth protocols, core sky maths, firmware, tests), each covering both what is built and what is planned, with a roadmap. Dark night-sky look with an orange accent, like an observing log or an astronomy app manual.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0a09;--panel:#151311;--panel2:#1c1916;--ink:#e8e0d8;--dim:#a39789;--line:#2e2924;--accent:#e06a40;--sky1:#07090f;--sky2:#1a1420;--ok:#8fc7a0;--warn:#ff6b5a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:124px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:700}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.01em}
+h2{font-size:clamp(26px,3.2vw,34px);margin:0 0 14px}
+h3{font-size:19px;margin:26px 0 8px}
+p{margin:0 0 14px;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px;margin:0 0 14px}
+li{margin:4px 0}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+code{background:var(--panel2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0;overflow-x:auto;line-height:1.5}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.code{position:relative;margin:0 0 16px;max-width:860px}
+.code button{position:absolute;top:8px;right:8px;font:500 13px "Instrument Sans",sans-serif;color:var(--dim);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;min-height:32px;cursor:pointer}
+.code button:hover{color:var(--ink);border-color:var(--accent)}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{position:sticky;top:0;z-index:5;background:rgba(11,10,9,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+.brand{font-weight:700;font-size:18px;color:var(--ink);text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px}
+.brand svg{flex:none}
+nav.views a{color:var(--dim);text-decoration:none;font-weight:600;padding:10px 12px;border-radius:8px;display:inline-block}
+nav.views a[aria-current=page]{color:var(--ink);background:var(--panel2)}
+nav.views a:hover{color:var(--ink)}
+.view{display:none}.view.on{display:block}
+.hero{background:linear-gradient(180deg,var(--sky1),var(--sky2) 70%,var(--bg));padding-top:clamp(28px,4vw,56px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:center}
+@media (max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.lede{font-size:19px;color:var(--ink);opacity:.92}
+.status{border-left:3px solid var(--accent);background:var(--panel);padding:12px 16px;border-radius:0 8px 8px 0;margin:18px 0;max-width:70ch;font-size:15.5px}
+.doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+@media (max-width:520px){.doors{grid-template-columns:minmax(0,1fr)}}
+.door{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;text-decoration:none;color:var(--ink);min-height:44px}
+.door:hover{border-color:var(--accent)}
+.door b{display:block;font-size:19px;margin-bottom:4px;color:var(--accent)}
+.door span{color:var(--dim);font-size:15px}
+figure{margin:0}
+figure svg{width:100%;height:auto;display:block}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px;max-width:70ch}
+.rig text{font:500 13px "Instrument Sans",sans-serif;fill:var(--ink)}
+.rig .dimt{fill:var(--dim)}
+.sectnav{position:sticky;top:57px;z-index:4;background:var(--bg);border-bottom:1px solid var(--line)}
+.sectnav .scroll{display:flex;gap:4px;padding:6px max(5vw,16px);max-width:1240px;margin:0 auto}
+.sectnav a{color:var(--dim);text-decoration:none;font-size:14.5px;padding:8px 10px;border-radius:6px;white-space:nowrap}
+.sectnav a:hover{color:var(--ink);background:var(--panel)}
+@media (max-width:900px){.sectnav{position:static}}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+.scroll table{min-width:760px}.scroll td.name code{overflow-wrap:normal;white-space:nowrap}
+section.part{border-top:1px solid var(--line)}
+section.part:first-of-type{border-top:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 36px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:860px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card h3{margin-top:0}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:s;margin:10px 0 20px}
+@media (max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;counter-increment:s}
+.step::before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#140a05;font-weight:700;margin-bottom:8px}
+.step b{display:block;margin-bottom:4px}
+.step span{color:var(--dim);font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:#35503d}
+.tag.half{color:#e7c07a;border-color:#5a4a2a}
+.tag.no{color:var(--dim)}
+.built{display:grid;gap:8px;max-width:860px;margin:6px 0 18px}
+.built div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.built small{display:block;color:var(--dim);font-size:14px}
+.warnbox{border:1px solid #6b2a22;background:#1d0f0c;border-radius:10px;padding:14px 18px;max-width:860px;margin:0 0 18px}
+.warnbox b{color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:0 0 18px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:14px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl{overflow-x:auto;max-width:100%}
+.panelmap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.panelmap{grid-template-columns:minmax(0,1fr)}}
+.panelmap .card h3{font-size:17px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+dl.gl{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:8px 20px;max-width:900px;margin:0}
+dl.gl dt{font-weight:600}dl.gl dd{margin:0;color:var(--ink);opacity:.9}
+@media (max-width:560px){dl.gl{grid-template-columns:minmax(0,1fr)}dl.gl dd{margin-bottom:8px}}
+.arch{min-width:760px}
+.arch text{font:500 12.5px "Instrument Sans",sans-serif;fill:currentColor}
+.arch .t{font-weight:700;font-size:14px}
+.arch .d{fill:var(--dim)}
+.arch .mono{font-family:"JetBrains Mono",monospace;font-size:11.5px}
+.big{font-size:clamp(30px,4vw,44px);font-weight:700;color:var(--accent);line-height:1}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:8px 0 22px}
+@media (max-width:760px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.figs div{border-top:2px solid var(--accent);padding-top:10px}
+.figs span{display:block;color:var(--dim);font-size:14px;margin-top:6px}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+footer .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dim)}.stack td:empty{display:none}.scroll .name{position:sticky;inset-inline-start:0;background:var(--bg)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#home">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#1c1916" stroke="#2e2924"/><circle cx="9" cy="9" r="1.4" fill="#e8e0d8"/><circle cx="17" cy="7" r="1" fill="#e8e0d8"/><circle cx="18" cy="16" r="1.6" fill="#e06a40"/><circle cx="8" cy="17" r=".9" fill="#e8e0d8"/></svg>
+      Pocket Observatory
+    </a>
+    <nav class="views" aria-label="Documentation views">
+      <a href="#guide" data-v="guide">User guide</a>
+      <a href="#developer" data-v="developer">Developer</a>
+      <a href="https://github.com/praveenchandrahas/pocket-observatory">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============================== HOME ============================== -->
+<main>
+<section class="view" id="home">
+  <div class="hero band">
+    <div class="wrap">
+      <div>
+        <h1>A smart telescope built from a phone</h1>
+        <p class="lede" style="margin-top:16px">A OnePlus 12R looks through a small monocular on a motorised head. You will pick a target in a browser on your iPad or laptop, the rig will point at it, and the picture will build up on the big screen.</p>
+        <div class="status"><b>Early build, January 2027.</b> The phone app takes long RAW exposures, streams them to your browser, shows arrows towards a target and lists what is up tonight. It has been tried indoors only. The motorised head isn't built yet, and live stacking and star solving aren't written yet.</div>
+        <div class="doors">
+          <a class="door" href="#guide"><b>User guide</b><span>Setting up, the remote screen, your first night out, fixes for common problems, and how the finished rig will work.</span></a>
+          <a class="door" href="#developer"><b>Developer</b><span>Architecture, building, the protocols, sky maths, firmware and tests, plus the planned stacking, solving, tracking and head design.</span></a>
+        </div>
+      </div>
+      <figure>
+        <svg class="rig" viewBox="0 0 640 470" role="img" aria-label="The planned rig: a phone clipped to a monocular on a two-axis motorised head on a tripod, sending its picture over Wi-Fi to a tablet.">
+          <defs>
+            <linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0d18"/><stop offset="1" stop-color="#21182a"/></linearGradient>
+            <linearGradient id="gmetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a342e"/><stop offset="1" stop-color="#1f1b18"/></linearGradient>
+            <linearGradient id="gscreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#140f1d"/><stop offset="1" stop-color="#05060a"/></linearGradient>
+            <radialGradient id="gneb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e06a40" stop-opacity=".55"/><stop offset=".6" stop-color="#8a3a5a" stop-opacity=".25"/><stop offset="1" stop-color="#8a3a5a" stop-opacity="0"/></radialGradient>
+            <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e06a40"/></marker>
+          </defs>
+          <rect width="640" height="470" rx="14" fill="url(#gsky)"/>
+          <g fill="#e8e0d8">
+            <circle cx="40" cy="40" r="1.2"/><circle cx="96" cy="84" r=".9"/><circle cx="150" cy="30" r="1.5"/><circle cx="212" cy="64" r="1"/><circle cx="268" cy="22" r="1.1"/><circle cx="330" cy="58" r=".8"/><circle cx="386" cy="28" r="1.4"/><circle cx="452" cy="70" r="1"/><circle cx="520" cy="34" r="1.2"/><circle cx="590" cy="60" r=".9"/><circle cx="60" cy="140" r=".8"/><circle cx="600" cy="130" r="1.1"/><circle cx="548" cy="104" r=".7"/><circle cx="24" cy="210" r="1"/><circle cx="120" cy="190" r=".7"/><circle cx="300" cy="110" r=".8"/>
+          </g>
+          <!-- target star with guide ring -->
+          <circle cx="470" cy="118" r="2.6" fill="#fff"/>
+          <circle cx="470" cy="118" r="14" fill="none" stroke="#e06a40" stroke-width="1.6"/>
+          <text x="490" y="122">target</text>
+          <line x1="300" y1="176" x2="452" y2="126" stroke="#e06a40" stroke-width="1.4" stroke-dasharray="5 5" marker-end="url(#ah)"/>
+          <!-- ground -->
+          <path d="M0 420 Q160 400 320 414 T640 404 V470 H0Z" fill="#0f0d0c"/>
+          <!-- tripod -->
+          <g stroke="#4a423a" stroke-width="7" stroke-linecap="round">
+            <line x1="230" y1="312" x2="168" y2="436"/><line x1="230" y1="312" x2="292" y2="436"/><line x1="230" y1="312" x2="232" y2="446"/>
+          </g>
+          <ellipse cx="230" cy="448" rx="92" ry="7" fill="#000" opacity=".5"/>
+          <!-- head base + turntable -->
+          <rect x="186" y="290" width="88" height="26" rx="5" fill="url(#gmetal)"/>
+          <rect x="186" y="290" width="88" height="4" rx="2" fill="#5a5148"/>
+          <!-- arm -->
+          <path d="M252 292 V214 Q252 204 262 204 H272 V292Z" fill="url(#gmetal)"/>
+          <rect x="252" y="214" width="3" height="76" fill="#5a5148"/>
+          <!-- motors -->
+          <rect x="196" y="270" width="30" height="22" rx="3" fill="#222"/><rect x="196" y="270" width="30" height="4" fill="#3c3c3c"/>
+          <rect x="272" y="206" width="22" height="30" rx="3" fill="#222"/>
+          <!-- monocular tilted up-right -->
+          <g transform="rotate(-18 262 212)">
+            <rect x="170" y="196" width="164" height="34" rx="9" fill="#2b2a2c"/>
+            <rect x="170" y="196" width="164" height="7" rx="4" fill="#4a484c"/>
+            <rect x="326" y="190" width="18" height="46" rx="5" fill="#1d1c1e"/>
+            <ellipse cx="344" cy="213" rx="4" ry="21" fill="#3a5f86" opacity=".8"/>
+            <rect x="150" y="202" width="22" height="22" rx="4" fill="#1d1c1e"/>
+            <!-- phone on eyepiece -->
+            <rect x="128" y="160" width="14" height="104" rx="4" fill="#cfc7bf"/>
+            <rect x="130" y="164" width="10" height="96" rx="3" fill="#0d0d10"/>
+            <rect x="142" y="205" width="10" height="16" rx="2" fill="#555"/>
+          </g>
+          <!-- labels, placed in clear space -->
+          <g>
+            <line x1="118" y1="176" x2="72" y2="146" stroke="#a39789"/><text x="20" y="122">OnePlus 12R</text><text class="dimt" x="20" y="138">camera and brains</text>
+            <line x1="300" y1="186" x2="330" y2="222" stroke="#a39789"/><text x="318" y="240">12x50 monocular</text>
+            <line x1="276" y1="300" x2="304" y2="334" stroke="#a39789"/><text x="306" y="350">two-axis head</text><text class="dimt" x="306" y="366">not built yet</text>
+            <text class="dimt" x="30" y="400">tripod with 1/4" screw</text>
+          </g>
+          <!-- wifi link -->
+          <path d="M150 150 Q300 20 470 250" fill="none" stroke="#a39789" stroke-width="1.2" stroke-dasharray="3 6" opacity=".7"/>
+          <!-- tablet -->
+          <g transform="translate(440 262)">
+            <rect width="180" height="132" rx="12" fill="#2a2724"/>
+            <rect x="8" y="8" width="164" height="116" rx="6" fill="url(#gscreen)"/>
+            <ellipse cx="86" cy="62" rx="50" ry="34" fill="url(#gneb)"/>
+            <g fill="#fff"><circle cx="40" cy="30" r="1.2"/><circle cx="130" cy="40" r="1.5"/><circle cx="70" cy="96" r="1"/><circle cx="150" cy="100" r="1.1"/><circle cx="96" cy="58" r="2"/></g>
+            <rect x="8" y="8" width="164" height="14" rx="6" fill="#000" opacity=".4"/>
+            <circle cx="18" cy="15" r="2.5" fill="#e06a40"/>
+          </g>
+          <text x="446" y="418">any browser: iPad, laptop</text>
+          <text class="dimt" x="446" y="434">http://pocket.local:8080</text>
+        </svg>
+        <figcaption>The rig as planned. Today only the phone app exists, tried indoors; there is no head or optic yet.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== USER GUIDE ============================== -->
+<section class="view" id="guide">
+  <div class="band" style="background:linear-gradient(180deg,#0d0b12,var(--bg));padding-bottom:20px">
+    <div class="wrap">
+      <h1>User guide</h1>
+      <p class="lede" style="margin-top:14px">Everything you need to set up the rig, find your way around the remote screen, and get something useful out of a night under the sky. Each part also says plainly what works today and what doesn't yet.</p>
+    </div>
+  </div>
+  <nav class="sectnav" aria-label="User guide sections"><div class="scroll">
+    <a href="#g-what">What it does</a><a href="#g-plan">The finished rig</a><a href="#g-need">What you need</a><a href="#g-setup">Setting up</a><a href="#g-screen">The remote screen</a><a href="#g-night">Your first night</a><a href="#g-settings">Camera settings</a><a href="#g-record">Recording</a><a href="#g-safety">Safety</a><a href="#g-trouble">Troubleshooting</a><a href="#g-next">The plan</a><a href="#g-words">Words</a>
+  </div></nav>
+
+  <section class="part band" id="g-what"><div class="wrap">
+    <h2>What it does, and what it doesn't yet</h2>
+    <p>The idea: tap a target, the rig swings round to it, keeps it centred as the sky turns, and adds up many short exposures so a faint galaxy or nebula slowly builds up on your screen. That's what commercial "smart telescopes" do, made here from a phone you already own and parts that cost a fraction of the price.</p>
+    <div class="steps">
+      <div class="step"><b>Pick</b><span>Choose a target from the Tonight list in your browser.</span></div>
+      <div class="step"><b>Point</b><span>Arrows on the picture show which way to turn. Later the motorised head will do the turning.</span></div>
+      <div class="step"><b>Expose</b><span>The phone takes long RAW exposures (up to 30 s) and sends each one to your screen.</span></div>
+      <div class="step"><b>Build up</b><span>Live stacking will add frames together so the picture improves as you watch. Not written yet.</span></div>
+    </div>
+    <h3>Where each part stands</h3>
+    <div class="built">
+      <div><span>Long exposures and RAW frames<small>0.1 to 30 s, checked on the phone indoors</small></span><span class="tag ok">works</span></div>
+      <div><span>Live picture in your browser<small>At pocket.local:8080 or the phone's address</small></span><span class="tag ok">works</span></div>
+      <div><span>Record a session and replay it<small>Every frame and every motion-sensor reading</small></span><span class="tag ok">works</span></div>
+      <div><span>Tonight list and arrows to a target<small>Built and tested in code, not yet tried under the sky</small></span><span class="tag half">untested outdoors</span></div>
+      <div><span>Motorised head<small>Firmware is written, but the head is not designed or built</small></span><span class="tag no">not built</span></div>
+      <div><span>Live stacking, star solving, automatic tracking</span><span class="tag no">not written</span></div>
+    </div>
+  </div></section>
+
+  <section class="part band" id="g-plan"><div class="wrap">
+    <h2>How the finished rig will work</h2>
+    <p>This is the plan for March 2027, once the head, the monocular and the missing software are in place. None of it has been built yet, so details may change. It shows where each piece on this page is heading.</p>
+    <h3>An evening with the finished rig</h3>
+    <div class="steps">
+      <div class="step"><b>Set up</b><span>Tripod, head, monocular with the phone on its eyepiece. Balance the optic on its rail, switch on the head, open the app and the remote screen.</span></div>
+      <div class="step"><b>Find itself</b><span>The phone's sensors give a rough direction at once. One sync on the Moon or a planet fixes the compass. After that, recognising the stars will do the rest automatically.</span></div>
+      <div class="step"><b>Go to</b><span>Tap a target. The head will swing there, take a frame, work out from the stars how far off it is, correct, and repeat until the target is centred.</span></div>
+      <div class="step"><b>Watch it build</b><span>The head will track the sky while the phone takes 2 to 5 s frames and stacks them, so the picture on your iPad gets smoother and deeper every few seconds.</span></div>
+    </div>
+    <p><b>Tour mode</b> will visit the night's best targets one after another. The goal is a tapped target centred automatically and held for ten minutes.</p>
+    <div class="grid2" style="margin-top:20px">
+      <div>
+        <h3 style="margin-top:0">What you should expect to see</h3>
+        <ul>
+          <li>The <b>Moon</b> in detail, and <b>star clusters</b> as fields of many stars (both expected, not yet seen).</li>
+          <li>Brighter <b>galaxies and nebulae</b> as soft glows that grow as frames add up. At best it should gather about as much light as a commercial 30 mm smart telescope, with somewhat softer images.</li>
+          <li><b>Planets stay tiny</b>: a few pixels across, with no surface detail.</li>
+          <li><b>Red nebulae will look weak</b>, because phone cameras cut out deep red light.</li>
+          <li>City skies limit everything. A dark site makes far more difference than any upgrade.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Cost and upgrades</h3>
+        <p>The aim is to get close to a commercial smart telescope (about Rs 45,000 to 65,000) for roughly <b>Rs 11,000 to 19,000 all in</b>, plus the phone. That figure is an estimate from December 2026 prices; the head isn't designed yet, so expect it to move by about 30%.</p>
+        <p>The planned upgrade is a <b>small telescope tube</b> (about 70 mm) in place of the monocular, not a costlier monocular. The head is being sized for it from the start: 2 kg and a tube up to about 45 cm long.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="part band" id="g-need"><div class="wrap">
+    <h2>What you need</h2>
+    <div class="grid3">
+      <div class="card"><h3>Now</h3><ul>
+        <li>A <b>OnePlus 12R</b> with the Pocket Observatory app installed. It is the camera, the brains and the web server in one.</li>
+        <li>A <b>screen to watch on</b>: an iPad, a laptop or another phone. Nothing is installed on it; any browser works.</li>
+        <li>A <b>shared network</b>: the same Wi-Fi, or the 12R's own hotspot when you're away from home.</li>
+        <li>A <b>tripod</b> with a standard 1/4 inch screw and a phone holder.</li>
+      </ul></div>
+      <div class="card"><h3>Next</h3><ul>
+        <li>A <b>12x50 monocular</b> with a phone clip. It magnifies about 12 times, so galaxies and clusters become more than a dot.</li>
+        <li>A <b>sturdier tripod</b>, since the head and optic weigh up to about 2 kg.</li>
+      </ul></div>
+      <div class="card"><h3>Later</h3><ul>
+        <li>The <b>motorised head</b>: two stepper motors on belts, driven by a small ESP32 board over Bluetooth. It will point and track by itself.</li>
+        <li>Optionally a <b>small telescope tube</b> (about 70 mm) in place of the monocular, for a closer view.</li>
+      </ul></div>
+    </div>
+    <p style="margin-top:16px;color:var(--dim)">The app only supports the OnePlus 12R so far. It relies on that phone letting apps open its main camera on its own (camera ID 2) for exposures longer than 0.8 s.</p>
+  </div></section>
+
+  <section class="part band" id="g-setup"><div class="wrap">
+    <h2>Setting up</h2>
+    <p>There's no app-store download yet. Someone with a Linux computer builds the app and installs it over USB or Wi-Fi; the <a href="#d-build">developer guide</a> has the steps. After that:</p>
+    <h3>1. Open the app on the phone</h3>
+    <p>Allow the camera, Bluetooth and notifications when asked. The screen turns very dim and red so it doesn't spoil your night vision. It shows the address to open and the rig's status.</p>
+    <h3>2. Let it keep running with the screen off</h3>
+    <p>OnePlus freezes apps in the background, even ones that ask not to be. Two switches help; the phone's screen has a link to each:</p>
+    <ul>
+      <li><b>Battery optimisation</b>: tap the orange line "Tap here to let the rig keep running with the screen off" and allow it.</li>
+      <li><b>Allow background activity</b>: tap "Page stops answering with the screen off?", then <i>Battery</i>, then turn on <i>Allow background activity</i>.</li>
+    </ul>
+    <p>Whether the second switch fixes the freeze hasn't been confirmed yet. Until it has, leave the app open on the phone's screen. It's kept dim for exactly this reason.</p>
+    <h3>3. Join the same network</h3>
+    <p>At home, put the phone and your iPad or laptop on the same Wi-Fi. Outdoors, turn on the 12R's hotspot and join it from the iPad.</p>
+    <h3>4. Open the remote screen</h3>
+    <p>In the browser on your iPad or laptop, go to:</p>
+    <div class="code"><pre><code>http://pocket.local:8080</code></pre></div>
+    <p>If that name doesn't open (some hotel and campus networks block it), tap the phone's screen: it brightens for a minute and shows a QR code of its address, such as <code>http://192.168.0.8:8080</code>. Point the iPad's camera at it. The address is in the phone's notification too.</p>
+    <h3>5. Tell it where you are</h3>
+    <p>The sky depends on where you stand. The app starts out assuming central Hyderabad, and the page has no location setting yet. Somewhere else, look up your latitude and longitude in a maps app and open this address once, with your own numbers (longitude east is positive; height in metres):</p>
+    <div class="code"><pre><code>http://pocket.local:8080/api/site?lat=17.385&amp;lon=78.487&amp;height=540</code></pre></div>
+    <p style="color:var(--dim);font-size:15px">The example numbers are the built-in default. The phone remembers the last place you set.</p>
+  </div></section>
+
+  <section class="part band" id="g-screen"><div class="wrap">
+    <h2>The remote screen, panel by panel</h2>
+    <p>The big area shows the latest picture from the camera. The panels down the right (below it on a narrow screen) control everything else. <b>Night mode</b> at the top turns the whole page deep red for use in the dark.</p>
+    <div class="panelmap">
+      <div class="card"><h3>Camera</h3><p>Choose a camera and press <b>Open</b>. Camera 2 is the main sensor and the only one that allows long exposures. Set <b>Exposure</b> in seconds, <b>ISO</b> and <b>Focus</b>, then <b>Apply</b>. <b>Start</b> takes frames one after another, <b>One frame</b> takes a single shot and <b>Save DNG</b> keeps a full RAW file on the phone.</p></div>
+      <div class="card"><h3>Pointing</h3><p>Where the camera is looking (height above the horizon and compass direction), whether the compass has been corrected, and for a chosen target how far to turn and tilt. <b>Sync on target</b> and <b>Clear sync</b> are explained in <a href="#g-night">your first night</a>.</p></div>
+      <div class="card"><h3>Tonight</h3><p>A ranked list of what's worth looking at: the Moon, the planets and 151 deep-sky objects. Set <b>Optic</b> to what's on the phone (phone alone, monocular or telescope) and the list changes to suit it. "Up now" comes first, then "Later tonight" with the best time for each. A line above the list says how dark the sky is and whether the Moon is up. Tap a row to make it your target; hold the pointer over it to see notes such as "a dot at this scale".</p></div>
+      <div class="card"><h3>Mount <span class="tag no">no hardware yet</span></h3><p><b>Connect</b> looks for the motorised head over Bluetooth and <b>Stop</b> halts it. Until the head exists, these do nothing useful.</p></div>
+      <div class="card"><h3>Session</h3><p><b>Record</b> saves every frame and every sensor reading until you press it again. <b>Replay</b> plays a recorded session back through the screen as if it were live, which is handy on a cloudy night.</p></div>
+      <div class="card"><h3>Latest frame and Log</h3><p>The exposure, ISO and focus of the picture on screen, how bright it is and how much of it is overexposed. The log lists the last few things the rig did, which helps when something doesn't respond.</p></div>
+    </div>
+    <p style="margin-top:16px">With a target chosen, the picture shows an <b>orange arrow</b> towards it, or an <b>orange circle</b> where it sits if it's already in view. The arrow and circle haven't yet been checked against the real sky; the numbers in the Pointing panel don't depend on them.</p>
+  </div></section>
+
+  <section class="part band" id="g-night"><div class="wrap">
+    <h2>Your first night, step by step</h2>
+    <p>For now this means the phone alone on a tripod. You can see the Moon, the bright planets and star fields. Nobody has taken the rig under the sky yet, so treat the first night as a test and note what happens.</p>
+    <ol>
+      <li><b>Set up</b> the tripod with a clear view, open the app, and open the remote screen on your iPad. If you're away from home, <a href="#g-setup">set your location</a>.</li>
+      <li><b>Open camera 2</b>. Start with exposure 2 s, ISO 800 and focus 0, then press <b>Start</b>.</li>
+      <li><b>Pick a bright, easy target</b> in the Tonight list: the Moon or a planet. Set Optic to "Phone alone".</li>
+      <li><b>Follow the Pointing panel</b> ("right 12°, up 5°") until the target is in the picture. Before syncing, the compass can be <b>5 to 15 degrees out</b>, so expect to search a little.</li>
+      <li><b>Centre it and press Sync on target.</b> The app now knows how far off its compass was.</li>
+      <li><b>Pick the next target.</b> After a sync the directions should land within a degree or two. Sync again whenever you're sure what's in the middle of the picture.</li>
+      <li><b>Press Record</b> for a few minutes on a star field. Those frames will be used to develop star solving and stacking.</li>
+    </ol>
+    <p>Sync only works on something you picked from the Tonight list, and only when it's above the horizon. Metal and motors nearby throw the compass further off.</p>
+  </div></section>
+
+  <section class="part band" id="g-settings"><div class="wrap">
+    <h2>Camera settings that work</h2>
+    <div class="grid2">
+      <div>
+        <h3 style="margin-top:0">Exposure</h3>
+        <p>The sky moves. With the phone alone, stars start to trail after about <b>5 s</b>. Through the monocular they trail after about <b>0.4 s</b>, unless the head is tracking. Taking many short frames and adding them up beats one long one.</p>
+        <p>After a 30 s frame the camera is slow for a while: the next shot took about 9 s to start. Give it a moment when you switch from long frames to short ones.</p>
+        <h3>ISO</h3>
+        <p><b>800 to 3200</b>. Higher ISO doesn't let you see fainter stars; it just makes them brighter in the file. Tests showed the noise triples along with the gain from 800 to 3200.</p>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Focus</h3>
+        <p>0 means "infinity", but the lens's idea of infinity is only approximate. Start at 0, zoom in on a bright star, and nudge focus in small steps (0.01 to 0.05) until the star is smallest.</p>
+        <h3>Dark frames</h3>
+        <p>Covering the lens and recording a few frames at the same settings gives a map of "hot pixels" (specks that are always bright). At 2 to 5 s there are only a few hundred of them out of 12.6 million pixels. At 30 s there are thousands: another reason to stick with shorter frames.</p>
+        <h3>Colour</h3>
+        <p>Colours on the preview are approximate. The phone's automatic white balance is switched off for RAW capture.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="part band" id="g-record"><div class="wrap">
+    <h2>Recording and replaying</h2>
+    <div class="figs">
+      <div><b class="big">25 MB</b><span>for each RAW frame</span></div>
+      <div><b class="big">4 GB</b><span>recording stops when free space drops below this</span></div>
+      <div><b class="big">4096 x 3072</b><span>pixels per frame (12.5 MP)</span></div>
+      <div><b class="big">every</b><span>motion-sensor reading saved alongside</span></div>
+    </div>
+    <p>A session is a folder on the phone, under <code>Android/data/io.github.praveenchandrahas.pocketobservatory/files/sessions/</code>, holding each frame, its settings and a log of the motion sensors. Replay feeds it back through the screen so you can watch it again, and so the software can be improved using real nights without going outside.</p>
+    <p>Recording at full speed with short exposures fills storage very fast. For sky work, record at 2 to 5 s exposures.</p>
+  </div></section>
+
+  <section class="part band" id="g-safety"><div class="wrap">
+    <h2>Safety</h2>
+    <div class="warnbox"><p style="margin:0"><b>Never point the phone, the monocular or a telescope at or near the Sun</b> without a certified solar filter over the front lens. It can destroy the phone's camera and injure your eyes.</p></div>
+    <ul>
+      <li>The Pointing panel shows a red <b>SUN</b> warning when the camera is within 20° of the Sun. The Tonight list pushes anything that close to the bottom. <b>The app warns but doesn't stop you</b>: picking such a target still sets it, with a warning. Keep the Sun well out of view during daytime tests.</li>
+      <li><b>No password.</b> Anyone on the same network can see the pictures and change settings. Use a network you trust, or the phone's own hotspot.</li>
+      <li>On a tripod in the dark, a knock can send the phone to the ground. Keep the legs spread and the strap on.</li>
+    </ul>
+  </div></section>
+
+  <section class="part band" id="g-trouble"><div class="wrap">
+    <h2>Troubleshooting</h2>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>What you see</th><th>Why</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td>pocket.local doesn't open</td><td>The network blocks the name lookup, or the devices are on different networks</td><td>Use the address on the phone's screen or its QR code. Check both are on the same Wi-Fi or hotspot.</td></tr>
+        <tr><td>Page stops answering a few minutes after the phone's screen goes off</td><td>OnePlus freezes the app in deep sleep</td><td>Turn on <i>Allow background activity</i> (see <a href="#g-setup">setting up</a>), or keep the app open on screen.</td></tr>
+        <tr><td>"Phone not reachable" at the top of the page</td><td>The app stopped, or the network dropped</td><td>Open the app on the phone; rejoin the network; reload the page.</td></tr>
+        <tr><td>Only short exposures are allowed</td><td>A camera other than 2 is open</td><td>Choose camera 2 and press Open.</td></tr>
+        <tr><td>A shot is ignored after a long exposure</td><td>The camera stays slow for several seconds after a 30 s frame</td><td>Wait about 10 s and try again.</td></tr>
+        <tr><td>Arrows point the wrong way by a lot</td><td>The compass isn't synced, or there's metal nearby</td><td>Centre a known object from the Tonight list and press Sync.</td></tr>
+        <tr><td>"No orientation reading yet"</td><td>The motion sensors haven't reported yet</td><td>Wait a second, or move the phone slightly.</td></tr>
+        <tr><td>Tonight list looks wrong</td><td>The location is wrong</td><td>Set your location (step 5 of setting up).</td></tr>
+        <tr><td>Stars look like short lines</td><td>The sky moved during the exposure</td><td>Use shorter exposures: under 5 s with the phone alone.</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <section class="part band" id="g-next"><div class="wrap">
+    <h2>The plan, month by month</h2>
+    <p>The build runs from January to March 2027, with a trip to a dark site around each new moon, when the sky is darkest: <b>7 January</b>, <b>6 February</b> and <b>8 March</b>.</p>
+    <div class="steps">
+      <div class="step"><b>January: the phone on a tripod</b><span>Live stacking in the app and on your screen. Star solving, so the rig knows exactly where it points. First real-sky frames from the roof: focus, pointing and arrows checked.</span></div>
+      <div class="step"><b>6 February: first field test</b><span>From a plain tripod: pick the Moon, Jupiter or Orion, follow the arrows, and watch the live stack on the iPad.</span></div>
+      <div class="step"><b>February: the monocular</b><span>Tests on arrival, then a monocular mode in the app (round mask, even brightness, finer scale, fainter targets). A printed coupler if the clip wobbles.</span></div>
+      <div class="step"><b>8 March: the motorised head</b><span>Design, print and wire the head. Automatic pointing, tracking, tour mode. Goal: a tapped target centred and held for ten minutes.</span></div>
+    </div>
+    <p style="color:var(--dim)">The dates are targets. The steps depend on each other, so a slip in one moves the rest.</p>
+  </div></section>
+
+  <section class="part band" id="g-words"><div class="wrap">
+    <h2>Words you'll meet</h2>
+    <dl class="gl">
+      <dt>Exposure</dt><dd>How long the camera collects light for one picture.</dd>
+      <dt>ISO</dt><dd>How much the camera amplifies the signal. It brightens the picture but doesn't collect more light.</dd>
+      <dt>RAW and DNG</dt><dd>The sensor's unprocessed numbers, before the phone makes a JPEG. DNG is a standard file format for RAW that photo editors open.</dd>
+      <dt>Stacking</dt><dd>Lining up many short frames and averaging them, so noise fades and faint detail appears.</dd>
+      <dt>Star solving</dt><dd>Recognising the pattern of stars in a picture to work out exactly where the camera points. Also called plate solving.</dd>
+      <dt>Altitude and azimuth</dt><dd>Height above the horizon (0 to 90°) and compass direction (0° north, 90° east).</dd>
+      <dt>Sync</dt><dd>Telling the app "this thing is in the middle of the picture" so it can correct its compass.</dd>
+      <dt>Magnitude</dt><dd>Brightness of a sky object. Smaller numbers are brighter: magnitude 1 is a bright star, 6 is about the faintest the eye sees under a dark sky.</dd>
+      <dt>Deep-sky object</dt><dd>Anything beyond the Solar System that isn't a single star: galaxies, nebulae, star clusters.</dd>
+      <dt>Hot pixel</dt><dd>A pixel that reads bright even in darkness. Dark frames map them so they can be removed.</dd>
+    </dl>
+  </div></section>
+</section>
+
+<!-- ============================== DEVELOPER ============================== -->
+<section class="view" id="developer">
+  <div class="band" style="background:linear-gradient(180deg,#0d0b12,var(--bg));padding-bottom:20px">
+    <div class="wrap">
+      <h1>Developer guide</h1>
+      <p class="lede" style="margin-top:14px">How the pieces fit, how to build and test them, and the exact contracts between them. The repository's READMEs and <code>docs/HANDOVER.md</code> remain the source of truth. Figures marked (calc) are calculated from reported specs, not measured.</p>
+    </div>
+  </div>
+  <nav class="sectnav" aria-label="Developer sections"><div class="scroll">
+    <a href="#d-arch">Architecture</a><a href="#d-status">Status</a><a href="#d-layout">Repo layout</a><a href="#d-build">Build and install</a><a href="#d-app">Android app</a><a href="#d-api">HTTP API</a><a href="#d-session">Session format</a><a href="#d-core">Core library</a><a href="#d-fw">Firmware</a><a href="#d-ble">Bluetooth protocol</a><a href="#d-device">12R facts</a><a href="#d-tests">Tests and CI</a><a href="#d-tools">Tools</a><a href="#d-rules">Working rules</a><a href="#d-plan">Planned design</a><a href="#d-head">Head brief</a><a href="#d-testing">Testing</a><a href="#d-road">Roadmap</a>
+  </div></nav>
+
+  <section class="part band" id="d-arch"><div class="wrap">
+    <h2>All the intelligence lives in the phone</h2>
+    <p>The browser is only a display and remote control. The ESP32 only steps motors, counts steps and enforces limits. Everything else runs on the 12R: capture, pointing, target planning and, later, stacking, solving and tracking. The sky maths and protocol code sit in a plain-Kotlin <code>core</code> module with no Android in it, so they run on any computer and an iPhone version stays possible.</p>
+    <figure style="max-width:1100px">
+      <div class="scroll"><svg class="arch" viewBox="0 0 1100 420" role="img" aria-label="A browser talks to the phone over HTTP and a WebSocket; the phone app uses the core library and talks to the ESP32 mount controller over Bluetooth LE; the ESP32 drives two TMC2209 drivers and NEMA 17 motors. The mount side is not built." style="color:var(--ink)">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <!-- browser -->
+        <rect x="10" y="120" width="190" height="150" rx="10" fill="var(--panel)" stroke="var(--line)"/>
+        <text class="t" x="26" y="148">Browser</text>
+        <text class="d" x="26" y="168">iPad, laptop, phone</text>
+        <text x="26" y="200">index.html from</text>
+        <text x="26" y="218">the phone; no install</text>
+        <text class="d" x="26" y="250">Night mode, panels</text>
+        <!-- arrows browser <-> phone -->
+        <line x1="204" y1="170" x2="286" y2="170" stroke="currentColor" marker-end="url(#ar)"/>
+        <text class="mono" x="210" y="160">GET /api/*</text>
+        <line x1="286" y1="222" x2="204" y2="222" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#ar)"/>
+        <text class="mono" x="212" y="244">/ws</text><text class="mono" x="212" y="260">JSON+JPEG</text>
+        <!-- phone -->
+        <rect x="290" y="20" width="470" height="380" rx="12" fill="none" stroke="currentColor" stroke-opacity=".5"/>
+        <text class="t" x="306" y="46">Android app on the 12R</text>
+        <text class="d" x="540" y="46">io.github.praveenchandrahas…</text>
+        <rect x="306" y="62" width="200" height="44" rx="6" fill="var(--panel)" stroke="var(--line)"/><text x="318" y="89">WebServer :8080 + LanName</text>
+        <rect x="306" y="120" width="200" height="44" rx="6" fill="var(--panel)" stroke="var(--accent)"/><text x="318" y="147">RigService (foreground)</text>
+        <rect x="306" y="178" width="200" height="44" rx="6" fill="var(--panel)" stroke="var(--line)"/><text x="318" y="205">CameraController, ID 2</text>
+        <rect x="306" y="236" width="200" height="44" rx="6" fill="var(--panel)" stroke="var(--line)"/><text x="318" y="263">Preview (RAW to JPEG)</text>
+        <rect x="306" y="294" width="200" height="44" rx="6" fill="var(--panel)" stroke="var(--line)"/><text x="318" y="321">SessionRecorder</text>
+        <rect x="306" y="346" width="200" height="40" rx="6" fill="var(--panel)" stroke="var(--line)"/><text x="318" y="371">SensorLogger</text>
+        <rect x="540" y="120" width="200" height="44" rx="6" fill="var(--panel)" stroke="var(--line)"/><text x="552" y="147">SkyState (site, target)</text>
+        <rect x="540" y="178" width="200" height="112" rx="6" fill="var(--panel2)" stroke="var(--line)" stroke-dasharray="4 3"/>
+        <text class="t" x="552" y="200">core (plain Kotlin)</text>
+        <text x="552" y="222">Sky, Bodies, Pointing</text>
+        <text x="552" y="242">Tonight, MountProtocol</text>
+        <text class="d" x="552" y="270">tested on the JVM</text>
+        <rect x="540" y="310" width="200" height="44" rx="6" fill="var(--panel)" stroke="var(--line)"/><text x="552" y="337">MountLink (BLE)</text>
+        <!-- internal arrows -->
+        <line x1="406" y1="178" x2="406" y2="166" stroke="currentColor" marker-end="url(#ar)"/>
+        <text class="d" x="414" y="174">RawFrame</text>
+        <line x1="406" y1="164" x2="406" y2="108" stroke="currentColor" stroke-opacity="0" />
+        <line x1="396" y1="120" x2="396" y2="108" stroke="currentColor" marker-end="url(#ar)"/>
+        <line x1="506" y1="142" x2="538" y2="142" stroke="currentColor" marker-end="url(#ar)"/>
+        <line x1="640" y1="164" x2="640" y2="176" stroke="currentColor" marker-end="url(#ar)"/>
+        <line x1="640" y1="290" x2="640" y2="308" stroke="currentColor" marker-end="url(#ar)"/>
+        <!-- phone <-> esp32 -->
+        <line x1="742" y1="324" x2="836" y2="324" stroke="currentColor" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+        <text class="mono" x="748" y="314">COMMAND write</text>
+        <line x1="836" y1="352" x2="742" y2="352" stroke="currentColor" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+        <text class="mono" x="748" y="374">STATUS 10 Hz</text>
+        <text class="d" x="748" y="394">ping every 1 s</text>
+        <!-- esp32 -->
+        <rect x="840" y="220" width="250" height="170" rx="10" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-dasharray="6 4"/>
+        <text class="t" x="856" y="246">ESP32 firmware</text>
+        <text class="d" x="990" y="246">not built</text>
+        <text x="856" y="272">Axis x2: limits, ramps</text>
+        <text x="856" y="292">40 kHz step timer</text>
+        <text x="856" y="312">3 s silence stop</text>
+        <text x="856" y="332">supply under 9 V: stop</text>
+        <text class="mono" x="856" y="362">STEP/DIR + UART</text>
+        <rect x="840" y="60" width="250" height="110" rx="10" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-dasharray="6 4"/>
+        <text class="t" x="856" y="86">Two-axis head</text>
+        <text x="856" y="110">TMC2209 x2, NEMA 17 x2</text>
+        <text x="856" y="130">GT2 belt, about 16:1</text>
+        <text class="d" x="856" y="152">pan and tilt, alt-azimuth</text>
+        <line x1="965" y1="220" x2="965" y2="172" stroke="currentColor" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+      </svg></div>
+      <figcaption>Solid parts exist and run on the phone. Dashed parts are written or planned but have never run on hardware. The orange WebSocket is the picture feed: one JSON message, then one JPEG, per frame.</figcaption>
+    </figure>
+  </div></section>
+
+  <section class="part band" id="d-status"><div class="wrap">
+    <h2>Status: what has actually been run</h2>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>Component</th><th>State</th><th>Evidence</th></tr></thead>
+      <tbody>
+        <tr><td>Camera2 manual RAW on ID 2</td><td><span class="tag ok">on phone</span></td><td>0.1, 2, 5, 30 s reported exactly; about 35 fps at 20 ms; indoors only</td></tr>
+        <tr><td>Web page, API, WebSocket feed</td><td><span class="tag ok">on phone</span></td><td>Exercised through the API; iPad access to pocket.local untested</td></tr>
+        <tr><td>Record and replay; DNG save</td><td><span class="tag ok">on phone</span></td><td>Works; dark-frame session analysed</td></tr>
+        <tr><td>mDNS name and QR fallback</td><td><span class="tag ok">on phone</span></td><td>Tested from the Linux laptop</td></tr>
+        <tr><td>Sky maths (stars, Sun, Moon, planets)</td><td><span class="tag ok">unit tests</span></td><td>Compared with astropy 8.0.3 (see <a href="#d-core">accuracy</a>)</td></tr>
+        <tr><td>Sensor pointing, sync, guidance</td><td><span class="tag half">unit tests</span></td><td>Never under the sky; the image orientation of the arrow and circle is unverified</td></tr>
+        <tr><td>Tonight list</td><td><span class="tag half">unit tests</span></td><td>Magnitude limits per optic are estimates</td></tr>
+        <tr><td>BLE mount link (phone side)</td><td><span class="tag no">untested</span></td><td>No hardware</td></tr>
+        <tr><td>Firmware</td><td><span class="tag half">native tests</span></td><td>Compiles for ESP32; 13 motion tests pass on the computer; pins, drivers and BLE untested</td></tr>
+        <tr><td>Screen-off operation</td><td><span class="tag no">broken</span></td><td>OnePlus freezes the app's cgroup in deep Doze; the candidate fix is unconfirmed</td></tr>
+        <tr><td>Live stacking, star solving, tracking, simulator</td><td><span class="tag no">not written</span></td><td>The simulator is set aside for now</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <section class="part band" id="d-layout"><div class="wrap">
+    <h2>Repository layout</h2>
+    <p>The code that exists lives in <code>app/</code> and <code>firmware/</code>. The top-level <code>core/</code> and <code>sim/</code> folders are empty placeholders from the original plan; the portable core is <code>app/core/</code>.</p>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>Path</th><th>What</th></tr></thead>
+      <tbody>
+        <tr><td><code>app/app/</code></td><td>The Android app (Kotlin, Camera2, Compose for the phone's own screen, NanoHTTPD)</td></tr>
+        <tr><td><code>app/core/</code></td><td>Sky maths, pointing, Tonight, mount protocol; plain Kotlin on the JVM</td></tr>
+        <tr><td><code>app/app/src/main/assets/index.html</code></td><td>The remote screen served by the phone</td></tr>
+        <tr><td><code>firmware/</code></td><td>ESP32 controller, PlatformIO (Arduino framework, NimBLE, TMCStepper)</td></tr>
+        <tr><td><code>tools/</code></td><td>Python helpers: camera dump summary, frame series, dark analysis, astropy reference, catalogue build</td></tr>
+        <tr><td><code>data/device/</code></td><td>Camera readout summary; raw dumps are git-ignored (device identifiers)</td></tr>
+        <tr><td><code>docs/</code></td><td>Handover, device notes, background plans, this site</td></tr>
+        <tr><td><code>mount/stage-a-v0.2/</code></td><td>Old head CAD: reference only, do not print</td></tr>
+        <tr><td><code>mount/stage-b/</code>, <code>optics/</code></td><td>To be designed once the monocular and tripod are measured</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <section class="part band" id="d-build"><div class="wrap">
+    <h2>Build and install</h2>
+    <div class="grid2">
+      <div>
+        <h3 style="margin-top:0">Toolchain</h3>
+        <ul>
+          <li>JDK 21, Android SDK with <code>ANDROID_HOME</code> set (compile and target SDK 37, min SDK 33)</li>
+          <li><code>adb</code>, over USB or wireless debugging</li>
+          <li>PlatformIO for the firmware</li>
+          <li>Python 3 with a virtual environment in <code>.venv/</code> (astropy, numpy) for <code>tools/</code></li>
+        </ul>
+        <p>Versions: Android Gradle Plugin 9.0.1, Kotlin 2.3.20, NanoHTTPD 2.3.1, ZXing 3.5.3.</p>
+      </div>
+      <div>
+        <h3 style="margin-top:0">App</h3>
+        <div class="code"><pre><code>cd app
+./gradlew :core:test
+./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk</code></pre></div>
+        <p>The 12R asks for confirmation on its own screen at every install. The camera permission must be granted on the phone; <code>adb</code> isn't allowed to grant it on this device.</p>
+      </div>
+    </div>
+    <h3>Firmware</h3>
+    <div class="code"><pre><code>cd firmware
+pio test -e native            # motion logic and message format, on the computer
+pio run -e esp32dev           # compile for the ESP32
+pio run -e esp32dev -t upload</code></pre></div>
+    <h3>Reaching the phone from the computer</h3>
+    <p>Use <code>http://pocket.local:8080</code> on the same network, or forward the port over adb (<code>adb forward tcp:18080 tcp:8080</code>); <code>tools/take_frames.py</code> defaults to <code>localhost:18080</code>.</p>
+  </div></section>
+
+  <section class="part band" id="d-app"><div class="wrap">
+    <h2>Android app: one service owns everything</h2>
+    <p><code>RigService</code> is a foreground service (type <code>camera</code>) holding a partial wake lock. It owns the camera, the sensors, the recorder, <code>SkyState</code>, <code>MountLink</code>, the web server and the mDNS responder. <code>MainActivity</code> only starts it and draws the dim red status screen with the address and QR code.</p>
+    <h3>The frame path</h3>
+    <div class="steps">
+      <div class="step"><b>Capture</b><span><code>CameraController</code> on its own thread pairs each RAW image with its capture result into a <code>RawFrame</code> (ShortArray, metadata JSON).</span></div>
+      <div class="step"><b>Record</b><span><code>RigService.onFrame</code> hands live frames to <code>SessionRecorder</code>; replayed frames are skipped.</span></div>
+      <div class="step"><b>Render</b><span>On a single-thread executor, <code>Preview.render</code> bins 2x2 Bayer cells by 2 to 1024 x 768 and stretches the 5th to 99.9th percentile. Frames arriving mid-render are dropped from the preview only.</span></div>
+      <div class="step"><b>Broadcast</b><span>WebServer sends <code>{"frame":{...}}</code> then the JPEG as a binary message to every socket.</span></div>
+    </div>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>File</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td><code>RigService.kt</code></td><td>Lifecycle, settings, snap, record, replay, status JSON, mount command translation (degrees to microsteps)</td></tr>
+        <tr><td><code>camera/CameraController.kt</code></td><td>Camera2 manual template: auto exposure, focus and white balance off; OIS, noise reduction, edge and hot-pixel correction off; exposure, ISO, focus in dioptres; DNG via DngCreator</td></tr>
+        <tr><td><code>camera/Preview.kt</code></td><td>RAW to stretched JPEG; falls back to rough daylight white-balance gains when the phone reports 1</td></tr>
+        <tr><td><code>sensors/SensorLogger.kt</code></td><td>Accelerometer, gyroscope, magnetometer, gravity, rotation vectors; CSV while recording</td></tr>
+        <tr><td><code>session/SessionRecorder.kt</code></td><td>Writes and reads sessions; stops below 4 GB free</td></tr>
+        <tr><td><code>SkyState.kt</code></td><td>Site (stored in preferences; magnetic declination from <code>GeomagneticField</code>), optic, target, sync; pointing and Tonight JSON</td></tr>
+        <tr><td><code>net/LanName.kt</code></td><td>Answers mDNS for <code>pocket.local</code>; lists only Wi-Fi, hotspot and USB-tether addresses</td></tr>
+        <tr><td><code>mount/MountLink.kt</code></td><td>BLE scan by service UUID, one GATT operation in flight, 1 s keep-alive ping</td></tr>
+        <tr><td><code>web/WebServer.kt</code></td><td>NanoWSD: page, JSON API, <code>/files</code> downloads with a path check, <code>/ws</code></td></tr>
+      </tbody>
+    </table></div>
+    <h3>The OnePlus screen-off freeze</h3>
+    <p>With the screen off and the phone in deep Doze, OnePlus freezes the app's whole cgroup (<code>/sys/fs/cgroup/apps/uid_&lt;uid&gt;/cgroup.freeze</code> = 1). Android reports the process as not frozen and the wake lock as held, and the battery whitelist doesn't help. Reproduce with <code>adb shell dumpsys deviceidle force-idle</code>. The candidate fix is the per-app <i>Allow background activity</i> switch; it hasn't been confirmed.</p>
+  </div></section>
+
+  <section class="part band" id="d-api"><div class="wrap">
+    <h2>HTTP API</h2>
+    <p>All under <code>http://&lt;phone&gt;:8080</code>. Every call is a plain GET and answers JSON with <code>Cache-Control: no-store</code>. Errors come back as <code>{"error": "..."}</code> (404 or 500). There's no authentication.</p>
+    <div class="tbl scroll"><table>
+      <thead><tr><th class="name">Path</th><th>Parameters</th><th>Returns and effect</th></tr></thead>
+      <tbody>
+        <tr><td class="name"><code>/api/status</code></td><td></td><td>Camera, settings, last frame, recording, sensors, addresses, <code>lan_name</code>, mount, last 60 log lines</td></tr>
+        <tr><td class="name"><code>/api/cameras</code></td><td></td><td><code>{cameras:[...]}</code> with exposure limits</td></tr>
+        <tr><td class="name"><code>/api/open</code></td><td><code>camera</code> (default 2)</td><td><code>{result:"ok"|"error: ..."}</code></td></tr>
+        <tr><td class="name"><code>/api/close</code></td><td></td><td><code>{ok:true}</code></td></tr>
+        <tr><td class="name"><code>/api/settings</code></td><td><code>exposure_ms</code>, <code>iso</code>, <code>focus</code> (dioptres, 0 = infinity)</td><td>Current settings; restarts the repeating request if streaming</td></tr>
+        <tr><td class="name"><code>/api/start</code>, <code>/api/stop</code></td><td></td><td>Continuous capture</td></tr>
+        <tr><td class="name"><code>/api/snap</code></td><td><code>dng=1</code></td><td><code>{dng: filename|null}</code></td></tr>
+        <tr><td class="name"><code>/api/record</code></td><td><code>on=1|0</code></td><td><code>{session: name|null}</code></td></tr>
+        <tr><td class="name"><code>/api/sessions</code></td><td></td><td><code>{sessions:[{name, frames, files, bytes}]}</code></td></tr>
+        <tr><td class="name"><code>/api/replay</code></td><td><code>session</code>, <code>interval_ms</code> (1000) or <code>stop=1</code></td><td><code>{started:bool}</code></td></tr>
+        <tr><td class="name"><code>/api/frame.jpg</code></td><td></td><td>Latest preview JPEG, or 404</td></tr>
+        <tr><td class="name"><code>/files/NAME/FILE</code></td><td></td><td>Download a recorded file</td></tr>
+        <tr><td class="name"><code>/api/pointing</code></td><td></td><td>Site, declination, optic, alt/az, RA/Dec, sensor alt/az, image roll, sync, Sun separation and warning, target guidance (<code>off_deg</code>, <code>turn_az_deg</code>, <code>tilt_deg</code>, <code>image_arrow_deg</code>, <code>pixel_x/y</code>)</td></tr>
+        <tr><td class="name"><code>/api/tonight</code></td><td><code>optic=bare|monocular|telescope</code>, <code>min_alt</code> (20), <code>dark=1</code>, <code>limit</code> (40)</td><td><code>{optic, darkness, targets:[{id, label, type, alt, az, up_now, mag, size_arcmin, best_alt, best_time_ms, up_from_ms, up_until_ms, score, notes}]}</code></td></tr>
+        <tr><td class="name"><code>/api/target</code></td><td><code>id</code> or <code>clear=1</code></td><td><code>{result}</code>: "set", a Sun warning, "unknown target" or "cleared"</td></tr>
+        <tr><td class="name"><code>/api/sync</code></td><td><code>id</code> or <code>clear=1</code></td><td><code>{result}</code>; refuses targets below the horizon</td></tr>
+        <tr><td class="name"><code>/api/optic</code></td><td><code>id</code></td><td><code>{ok:bool}</code>; stored</td></tr>
+        <tr><td class="name"><code>/api/site</code></td><td><code>lat</code>, <code>lon</code> (east +), <code>height</code> (m, 0 if omitted)</td><td>Current site; stored. Default 17.385, 78.4867, 540 m</td></tr>
+        <tr><td class="name"><code>/api/mount/status</code></td><td></td><td>Link state, steps, degrees, flags, fault, supply, status age</td></tr>
+        <tr><td class="name"><code>/api/mount/connect</code>, <code>disconnect</code></td><td></td><td><code>{result}</code></td></tr>
+        <tr><td class="name"><code>/api/mount/move</code></td><td><code>axis=pan|tilt</code>, <code>deg</code>, <code>speed_dps</code> (5)</td><td>Absolute axis angle from the power-on position</td></tr>
+        <tr><td class="name"><code>/api/mount/rate</code></td><td><code>pan_dps</code>, <code>tilt_dps</code></td><td>Steady rates, for tracking</td></tr>
+        <tr><td class="name"><code>/api/mount/stop</code>, <code>halt</code></td><td></td><td>Ramped stop; instant stop</td></tr>
+        <tr><td class="name"><code>/api/mount/enable</code></td><td><code>on=1|0</code></td><td>Motor current</td></tr>
+        <tr><td class="name"><code>/api/mount/zero</code></td><td><code>axis</code>, <code>deg</code> (0)</td><td>"You are here"</td></tr>
+        <tr><td class="name"><code>/api/mount/limits</code></td><td><code>axis</code>, <code>min</code>, <code>max</code> (degrees)</td><td>Travel limits</td></tr>
+      </tbody>
+    </table></div>
+    <h3>WebSocket <code>/ws</code></h3>
+    <p>Server to client only. For each rendered frame: a text message <code>{"frame": {index, exposure_ns, iso, focus_diopters, camera, stats:{mean_raw, max_raw, saturated_fraction}, render_ms, ...}}</code> followed by one binary message holding the JPEG. Events arrive as text <code>{"event": "..."}</code>. Messages from the client are ignored.</p>
+  </div></section>
+
+  <section class="part band" id="d-session"><div class="wrap">
+    <h2>Session format</h2>
+    <p>Stored under <code>Android/data/io.github.praveenchandrahas.pocketobservatory/files/sessions/&lt;name&gt;/</code>. Camera and sensor timestamps share one clock (<code>REALTIME</code>), so frames and sensor readings line up directly.</p>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>File</th><th>Contents</th></tr></thead>
+      <tbody>
+        <tr><td><code>session.json</code></td><td>Device, Android version, camera, <code>elapsed_ns_at_start</code></td></tr>
+        <tr><td><code>f000001.raw</code></td><td>4096 x 3072 unsigned 16-bit, little-endian, Bayer BGGR, no header</td></tr>
+        <tr><td><code>f000001.json</code></td><td>Exposure, ISO, focus, timestamps, black and white levels, colour gains</td></tr>
+        <tr><td><code>sensors.csv</code></td><td><code>timestamp_ns,sensor,v0..v4</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="code"><pre><code>import numpy as np
+frame = np.fromfile("f000001.raw", dtype="&lt;u2").reshape(3072, 4096)</code></pre></div>
+  </div></section>
+
+  <section class="part band" id="d-core"><div class="wrap">
+    <h2>Core library</h2>
+    <p>Package <code>io.github.praveenchandrahas.pocketobservatory.core</code>, JVM only, no data files beyond the target list. Tests: <code>./gradlew :core:test</code>.</p>
+    <div class="grid2">
+      <div class="card"><h3><code>Sky</code> and <code>Bodies</code></h3><p>ICRS (J2000) to alt/az and back: precession, nutation (21 largest terms), annual and daily aberration, Earth rotation, refraction. Polar motion, UT1−UTC, light bending and parallax are left out as far below a pixel. Sun, Moon and planets come from short published series, plus Moon illumination, magnitudes and apparent diameters.</p></div>
+      <div class="card"><h3><code>Pointing</code></h3><p>Android rotation matrix to camera axis and image roll. Device frame: x right, y up, z out of the screen, with the back camera along −z. World frame: x east, y north, z up, corrected by magnetic declination. The 12R's sensor is turned 90°. <code>sync</code> stores an alt/az offset; <code>guide</code> returns the offset, turn, tilt, arrow angle and pixel (focal length 2795 px).</p></div>
+      <div class="card"><h3><code>Tonight</code></h3><p>Samples the window from now to the end of the coming night every 10 minutes. Deep-sky objects count only with the Sun below −6°; the Moon and planets count in twilight too. Score = brightness (faintest − mag, clamped −3 to 10) + size (ln(1 + px/8), at most 3; the Moon scores 3) + altitude ((best − min) / 30). Anything within 20° of the Sun gets −100.</p></div>
+      <div class="card"><h3><code>MountProtocol</code></h3><p>Encoders for each command and a parser for the 16-byte status, matched byte for byte to <code>firmware/include/protocol.h</code>. A shared test vector in both test suites checks the two ends agree. <code>STEPS_PER_REV</code> = 819,200 must match <code>config.h</code>.</p></div>
+    </div>
+    <h3>Optics as Tonight sees them</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Optic</th><th class="num">Field</th><th class="num">Scale</th><th class="num">Faintest, city</th><th class="num">Faintest, dark</th></tr></thead>
+      <tbody>
+        <tr><td>Phone alone</td><td class="num">57.6°</td><td class="num">73.8″/px</td><td class="num">3.0</td><td class="num">6.0</td></tr>
+        <tr><td>12x50 monocular</td><td class="num">5.0°</td><td class="num">6.2″/px</td><td class="num">7.0</td><td class="num">9.5</td></tr>
+        <tr><td>70 mm telescope</td><td class="num">2.5°</td><td class="num">3.7″/px</td><td class="num">8.0</td><td class="num">10.5</td></tr>
+      </tbody>
+    </table></div>
+    <p style="color:var(--dim);font-size:15px">Magnitude limits are rough estimates. The target list is 151 OpenNGC objects (CC-BY-SA-4.0, see <code>targets-LICENSE.md</code>) plus the Moon and planets; the Sun is never a target.</p>
+    <h3>Accuracy against astropy 8.0.3</h3>
+    <p>Checked at 6 times between 2026 and 2030 at 3 sites. The reference comes from <code>tools/make_sky_reference.py</code>; <code>SkyTest</code> compares.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>What</th><th class="num">Worst error</th></tr></thead>
+      <tbody>
+        <tr><td>Stars, altitude and azimuth</td><td class="num">0.44″</td></tr>
+        <tr><td>Refraction above 15°</td><td class="num">7.8″</td></tr>
+        <tr><td>Sun, Mercury, Mars</td><td class="num">under 4″</td></tr>
+        <tr><td>Venus</td><td class="num">7″</td></tr>
+        <tr><td>Moon (astropy uses a similar series; true error likely about 10″)</td><td class="num">0.4″</td></tr>
+        <tr><td>Uranus, Neptune</td><td class="num">18″, 35″</td></tr>
+        <tr><td>Jupiter, Saturn (simple orbital elements)</td><td class="num">2.6′, 4.2′</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <section class="part band" id="d-fw"><div class="wrap">
+    <h2>Firmware: step, count, limit, stop</h2>
+    <p>An ESP32 drives two TMC2209s. <code>Axis</code> is split in two because floating point isn't safe in an ESP32 interrupt. <code>tick()</code> is integer-only, runs in the 40 kHz step interrupt and enforces travel limits. <code>update()</code> runs about 1,000 times a second in ordinary code and turns the trapezoidal ramp into a per-tick increment. <code>axis.cpp</code> has no Arduino calls, so it's tested natively.</p>
+    <div class="figs">
+      <div><b class="big">819,200</b><span>microsteps per axis turn (200 x 256 x 16)</span></div>
+      <div><b class="big">1.58″</b><span>per microstep</span></div>
+      <div><b class="big">8.8°/s</b><span>top speed (20,000 microsteps/s)</span></div>
+      <div><b class="big">3 s</b><span>of silence while moving stops both axes</span></div>
+    </div>
+    <h3>Safety behaviour</h3>
+    <ul>
+      <li>No step is ever sent past a travel limit; the check is inside the step interrupt. Steady-rate commands brake in time to stop at a limit.</li>
+      <li>Silence for 3 s while moving, or losing the BLE connection, ramps both axes to a stop.</li>
+      <li>A motor supply under 9 V for half a second stops motion and refuses new moves.</li>
+      <li>If a driver doesn't answer at power-on, the motors stay off.</li>
+      <li>Motors are energised from power-on at 40% holding current. A belt drive doesn't hold without power, so the tilt axis still needs a brake or parking position.</li>
+    </ul>
+    <h3>Defaults to check before first power-up (<code>include/config.h</code>)</h3>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>Setting</th><th>Value</th><th>Why it might change</th></tr></thead>
+      <tbody>
+        <tr><td>Pins</td><td>Pan STEP 25 / DIR 26; tilt STEP 32 / DIR 33; enable 27 (active low); UART 16/17; supply sense 34 via 100k/10k</td><td>Check against the board actually bought</td></tr>
+        <tr><td>Run current</td><td>800 mA, hold 40%</td><td>Depends on the motor</td></tr>
+        <tr><td>Microsteps</td><td>256</td><td>Needs the drivers' UART wired; pins alone stop at 64</td></tr>
+        <tr><td>Gear ratio</td><td>16:1 (16-tooth pinion, 256-tooth ring)</td><td>Set by the printed pulley</td></tr>
+        <tr><td>Acceleration</td><td>120,000 microsteps/s²</td><td>Payload and stiffness</td></tr>
+        <tr><td>Travel</td><td>Pan ±1 turn; tilt −5° to +90° from the power-on position</td><td>The phone should set real limits</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <section class="part band" id="d-ble"><div class="wrap">
+    <h2>Bluetooth LE protocol</h2>
+    <p>One service, <code>7a1c0001-5f0b-4c5e-9d6a-706f636b6574</code>, advertised as "Pocket Observatory". Everything is little-endian. Positions are microsteps from the power-on position (or the last Set position); speeds are microsteps per second. Axis 0 is pan, 1 is tilt. The phone must write something at least every 3 s while the mount moves; <code>MountLink</code> pings every 1 s.</p>
+    <h3>Command: <code>…0002</code>, write, one command per write</h3>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>Code</th><th>Name</th><th>Payload</th><th>Bytes</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>0x01</code></td><td>Move</td><td>axis u8, target i32, speed f32</td><td>10</td><td>Go to a position with a ramp</td></tr>
+        <tr><td><code>0x02</code></td><td>Rate</td><td>pan f32, tilt f32</td><td>9</td><td>Steady speeds, for tracking</td></tr>
+        <tr><td><code>0x03</code></td><td>Stop</td><td></td><td>1</td><td>Ramp both axes to a halt</td></tr>
+        <tr><td><code>0x04</code></td><td>Set limits</td><td>axis u8, min i32, max i32</td><td>10</td><td>Travel limits (min ≤ max)</td></tr>
+        <tr><td><code>0x05</code></td><td>Set position</td><td>axis u8, position i32</td><td>6</td><td>"You are here"</td></tr>
+        <tr><td><code>0x06</code></td><td>Enable</td><td>on u8</td><td>2</td><td>Motor current on or off</td></tr>
+        <tr><td><code>0x07</code></td><td>Ping</td><td></td><td>1</td><td>Resets the silence timer</td></tr>
+        <tr><td><code>0x08</code></td><td>Halt</td><td></td><td>1</td><td>Stop at once, no ramp</td></tr>
+      </tbody>
+    </table></div>
+    <p>Wrong lengths, an axis above 1, non-finite floats or min &gt; max are rejected and reported as fault 4.</p>
+    <h3>Status: <code>…0003</code>, read and notify, 16 bytes, about 10 Hz and after every command</h3>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>Bytes</th><th>Field</th></tr></thead>
+      <tbody>
+        <tr><td>0 to 3</td><td>Pan position, i32</td></tr>
+        <tr><td>4 to 7</td><td>Tilt position, i32</td></tr>
+        <tr><td>8</td><td>Flags: 1 pan moving, 2 tilt moving, 4 motors on, 8 pan at limit, 16 tilt at limit</td></tr>
+        <tr><td>9</td><td>Fault: 0 none, 1 supply low, 2 driver not answering, 3 phone went quiet, 4 bad command</td></tr>
+        <tr><td>10 to 11</td><td>Motor supply, millivolts, u16</td></tr>
+        <tr><td>12 to 15</td><td>Time since power-on, ms, u32</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <section class="part band" id="d-device"><div class="wrap">
+    <h2>OnePlus 12R: facts that shape the code</h2>
+    <p>Read from the phone over adb on 2026-12-30 (<code>docs/device-12r.md</code>, <code>data/device/camera-summary.txt</code>). Reported values unless marked.</p>
+    <div class="grid2">
+      <ul>
+        <li><b>Open camera ID 2.</b> ID 0 is a logical camera capped at 0.8 s; ID 2, the IMX890 on its own, reports 83 µs to 32 s.</li>
+        <li>RAW 4096 x 3072 (RAW16, RAW10), 10-bit, black level 64, white 1023, BGGR. 50 MP RAW isn't offered through the standard interface.</li>
+        <li>Hardware level 3, <code>PER_FRAME_CONTROL</code>, <code>REALTIME</code> timestamps. Rolling-shutter readout 28 ms.</li>
+        <li>Focal length 5.59 mm, f/1.8, 2.0 µm binned pixels, focal length 2795 px. Lens distortion isn't calibrated by the maker (all zeros).</li>
+      </ul>
+      <ul>
+        <li>Lens shading is already applied to RAW, which matters for flat fields.</li>
+        <li>Focus calibration is APPROXIMATE: find infinity on a star.</li>
+        <li>OIS lists only "off", and whether the lens still floats is unknown.</li>
+        <li>With white balance off, the phone reports gains of 1. At short exposures it rounds ISO to its own steps (800 asked, 814 reported).</li>
+        <li>After a 30 s frame the next request took about 9 s, and earlier requests were dropped.</li>
+      </ul>
+    </div>
+    <h3>Image scale (calc)</h3>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th class="num">Bare phone</th><th class="num">12x monocular</th><th class="num">20x telescope</th></tr></thead>
+      <tbody>
+        <tr><td>Effective focal length</td><td class="num">5.59 mm</td><td class="num">67 mm</td><td class="num">112 mm</td></tr>
+        <tr><td>Image scale</td><td class="num">73.8″/px</td><td class="num">6.2″/px</td><td class="num">3.7″/px</td></tr>
+        <tr><td>Effective aperture</td><td class="num">3.1 mm</td><td class="num">37 mm</td><td class="num">62 mm</td></tr>
+        <tr><td>Sky drift at 15″/s</td><td class="num">1 px in 4.9 s</td><td class="num">2.4 px/s</td><td class="num">4.1 px/s</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Dark frames (lens covered, warm phone)</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>ISO</th><th class="num">Exposure</th><th class="num">Noise (DN)</th><th class="num">Hot in every frame</th></tr></thead>
+      <tbody>
+        <tr><td>800</td><td class="num">2 s</td><td class="num">1.2</td><td class="num">46</td></tr>
+        <tr><td>800</td><td class="num">5 s</td><td class="num">1.3</td><td class="num">186</td></tr>
+        <tr><td>800</td><td class="num">30 s</td><td class="num">1.9</td><td class="num">1,576</td></tr>
+        <tr><td>3200</td><td class="num">2 s</td><td class="num">3.6</td><td class="num">106</td></tr>
+        <tr><td>3200</td><td class="num">5 s</td><td class="num">4.0</td><td class="num">288</td></tr>
+        <tr><td>3200</td><td class="num">30 s</td><td class="num">6.5</td><td class="num">1,992</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <section class="part band" id="d-tests"><div class="wrap">
+    <h2>Tests and CI</h2>
+    <div class="figs">
+      <div><b class="big">22</b><span>core tests: Sky 6, Pointing 9, Tonight 4, MountProtocol 3</span></div>
+      <div><b class="big">13</b><span>firmware motion and message tests, native</span></div>
+      <div><b class="big">2</b><span>CI jobs on every push to main and every pull request</span></div>
+      <div><b class="big">0</b><span>tests on real hardware or under the sky</span></div>
+    </div>
+    <p>GitHub Actions (<code>.github/workflows/ci.yml</code>): the <b>app</b> job runs <code>:core:test</code> and <code>:app:assembleDebug</code> with JDK 21 and SDK 37. The <b>firmware</b> job runs <code>pio test -e native</code> and <code>pio run -e esp32dev</code>.</p>
+  </div></section>
+
+  <section class="part band" id="d-tools"><div class="wrap">
+    <h2>Tools</h2>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>Script</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>camera_dump_summary.py</code></td><td>Summarises <code>adb shell dumpsys media.camera</code>, one block per camera</td></tr>
+        <tr><td><code>take_frames.py</code></td><td>Takes a planned series of RAW frames through the API as one session, retrying after long exposures</td></tr>
+        <tr><td><code>analyse_darks.py</code></td><td>Bias, noise and hot pixels per ISO and exposure from a dark session</td></tr>
+        <tr><td><code>make_sky_reference.py</code></td><td>astropy reference positions for <code>SkyTest</code> (UT1 = UTC, no polar motion, as the app assumes)</td></tr>
+        <tr><td><code>make_target_catalogue.py</code></td><td>Builds <code>targets.csv</code> from OpenNGC: all 110 Messier objects plus bright named objects</td></tr>
+      </tbody>
+    </table></div>
+    <div class="code"><pre><code>tools/take_frames.py --iso 800 3200 --exposure 0.001 2 5 30 --count 3</code></pre></div>
+  </div></section>
+
+  <section class="part band" id="d-rules"><div class="wrap">
+    <h2>Working rules</h2>
+    <ul>
+      <li><b>Never call something working until it has run.</b> Write "untested" plainly. Mark numbers as (calc) or (est) until measured.</li>
+      <li><b>Core stays free of Android</b>, so it can be tested on the JVM and reused for an iPhone port.</li>
+      <li><b>The firmware stays simple.</b> Pointing and tracking decisions belong to the phone; the firmware only enforces limits and stops.</li>
+      <li><b>Sun keep-out is 20°</b>. The app warns today; the plan says it should refuse solar targets by default.</li>
+      <li><b>Large files stay out of git</b>: sessions, frames, DNGs and raw device dumps are ignored.</li>
+      <li><b>Written from scratch</b> using published algorithms. Existing phone-astrophotography apps were reviewed and aren't a base.</li>
+      <li>Changes to the decisions in <code>docs/HANDOVER.md</code> section 2 are agreed with the owner first.</li>
+    </ul>
+  </div></section>
+
+  <section class="part band" id="d-plan"><div class="wrap">
+    <h2>Planned design: from frames to a held target</h2>
+    <p>Nothing in this section is written yet. It's the design the existing code is built to serve, taken from <code>docs/HANDOVER.md</code> and the three plan documents. Where a number matters it's marked (calc) or (est).</p>
+    <h3>Pointing in four layers</h3>
+    <div class="steps">
+      <div class="step"><b>Sensors</b><span>An instant rough direction. Tilt from the accelerometer is good to a fraction of a degree; the compass is 5 to 15° off and worse near motors; the gyroscope holds over seconds. <span class="tag ok">built</span></span></div>
+      <div class="step"><b>One sync</b><span>Centre the Moon, a planet or a catalogue object and confirm; this removes the compass error. <span class="tag ok">built</span></span></div>
+      <div class="step"><b>Step counts</b><span>Motor steps plus the accelerometer carry the pointing between targets. <span class="tag no">needs the head</span></span></div>
+      <div class="step"><b>Star solving</b><span>Corrects to the pixel whenever stars are visible; the sensor guess narrows the search. <span class="tag no">not written</span></span></div>
+    </div>
+    <p>Sensors alone are enough for the bare phone's 72° field. They aren't enough for the monocular's 5° field or for aligning frames when stacking.</p>
+    <div class="grid2" style="margin-top:8px">
+      <div class="card"><h3>Live stacking</h3><ul>
+        <li>Calibrate with a dark-frame library keyed by exposure, ISO and temperature band, plus a hot-pixel map; flats for the monocular.</li>
+        <li>Detect stars, align each frame to the stack by shift and rotation (an alt-azimuth head rotates the field slowly, so the corners of a long stack get cropped), and reject outliers such as satellites and aircraft.</li>
+        <li>Brighten automatically for display and push the updated stack over the existing WebSocket. Frames of 2 to 5 s; the picture should visibly improve within seconds.</li>
+        <li>The engine runs on the phone. Whether it stays in Kotlin or moves to C++ through the NDK is an open decision.</li>
+      </ul></div>
+      <div class="card"><h3>Star solving</h3><ul>
+        <li>Two cases: the bare phone's wide field needs a catalogue to about magnitude 6; the monocular's 5° field needs one to about magnitude 10 (calc). The catalogue's licence is to be recorded.</li>
+        <li>Each with and without a sensor hint. The hint from the pointing layers shrinks the search.</li>
+        <li>Also gives automatic image-scale calibration and, from a star field, the lens distortion that the maker didn't calibrate.</li>
+        <li>Done when it passes agreed success rates and solves a real roof frame.</li>
+      </ul></div>
+      <div class="card"><h3>GoTo and tracking loops</h3><ul>
+        <li>Pointing: move, settle (detected from the gyroscope), frame, solve, correct, repeat.</li>
+        <li>Tracking: to stay within one binned pixel over a 3 s frame, the rate may be off by only about 2″/s with the monocular and about 1.2″/s with a 70 mm tube, against a sky rate of up to 15″/s (calc). So the app corrects from the stars on every frame, and shortens frames to 1 to 2 s when tracking is rough.</li>
+        <li>Targets above about 80° are avoided, where the pan axis has to spin too fast.</li>
+        <li>Developed first against a simulated mount, then on the bench with one motor.</li>
+      </ul></div>
+      <div class="card"><h3>Monocular mode</h3><ul>
+        <li>Arrival tests: a torch through the eyepiece should give a disc near 50 mm at the front lens (return it under 40 mm); exit pupil about 4 mm; a distant light focuses to a tight point.</li>
+        <li>In the app: lens lock, round field mask, flat-field correction, scale calibration, the deeper catalogue.</li>
+        <li>Coupler decision: take 50 frames of one star field over ten minutes with the bundled clip. If the bright circle wanders or an edge dims, design a printed light-tight coupler. A focusing mask and dew shield are also planned.</li>
+      </ul></div>
+    </div>
+  </div></section>
+
+  <section class="part band" id="d-head"><div class="wrap">
+    <h2>Stage B head: design brief</h2>
+    <p>The head isn't drawn yet; it waits on measurements of the monocular, the phone as it will be used, and the tripod's top plate. The brief below is frozen enough to design against.</p>
+    <div class="grid2">
+      <div>
+        <h3 style="margin-top:0">Requirements</h3>
+        <ul>
+          <li>Two axes, alt-azimuth. Electronics and power ride on the turntable, so no cable crosses the pan axis.</li>
+          <li>Tilt axis carries <b>2 kg</b>, with an optic up to about <b>45 cm</b>. A saddle holds it by its 1/4"-20 thread on a sliding rail at least 200 mm long, with a second contact point and room for a dovetail clamp later. A strut supports the phone side.</li>
+          <li>A long tube must swing through the full tilt range (−5° to 90°) without the eyepiece or phone hitting the base. A single-arm layout with the optic beside the arm is favoured over a two-arm fork.</li>
+          <li>Drive per axis: plain NEMA 17, GT2 belt onto a large printed pulley, about <b>16:1</b> (16-tooth pinion on a 256-tooth ring, about 163 mm across). That gives about 1.6″ per microstep, or 0.45 px with the tube (calc). Alternative to printed teeth: a belt clamped teeth-inward round a smooth drum.</li>
+          <li>Belts don't hold without power: balance on the rail, reduced holding current, and a friction brake or parking position on tilt. Planetary-geared motors are ruled out (cost and up to 1 to 1.5° of backlash).</li>
+          <li>Keepers so the head can't lift off; a base plate with a trapped 1/4"-20 nut and feet. It should settle within about 2 s of a move, so ribbed or boxed sections rather than flat plates.</li>
+          <li>Every part printable in PETG without supports on a 200 x 200 mm bed, each STL in its print orientation (black PETG, 0.2 mm layers, 4 walls, 40% infill).</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Verification before printing</h3>
+        <ol>
+          <li>One parametric <code>.scad</code> with a <code>part</code> variable; one STL per part.</li>
+          <li>Every STL a closed single body sitting on z = 0.</li>
+          <li>Fixed and tilting assemblies exported from −5° to 95° in steps of 15° or less: zero intersection, at least 1 mm clearance.</li>
+          <li>Rotating group compared with the fixed group by radius and height.</li>
+          <li>Stand-ins for motors, screw heads, nuts, a phone in a thick case, the monocular, and a 45 cm tube with the phone on its eyepiece.</li>
+          <li>Rendered previews, looked at.</li>
+          <li>Size, weight, print settings and hardware table reported; parts stated untested until printed.</li>
+        </ol>
+        <h3>Lessons from Stage A</h3>
+        <ul>
+          <li>Check every screw tip and shaft engagement after any thickness change.</li>
+          <li>Check anything fixed that reaches over a rotating part against everything on that part.</li>
+          <li>Decide print orientation first. Design for M4 screws of 6, 8, 10 or 16 mm (12 mm is missing from common kits). Include a fit-test coupon for every critical socket.</li>
+        </ul>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="part band" id="d-testing"><div class="wrap">
+    <h2>Testing without dark skies</h2>
+    <div class="grid2">
+      <div class="card"><h3>Record once, replay forever <span class="tag ok">built</span></h3><p>Every real session keeps raw frames and sensor readings on one clock; <code>/api/replay</code> feeds them through the live path. Stacking and solving will be developed against recorded nights.</p></div>
+      <div class="card"><h3>The city sky</h3><p>Stars, the Moon and planets are visible from the city for pointing tests. A 5 s bare-phone frame should still record stars to about magnitude 6, on the order of 100 to 300 in the field (est). Measuring that is the first real-sky test.</p></div>
+      <div class="card"><h3>Sky simulator <span class="tag no">set aside</span></h3><p>Planned: render what the camera would see for any direction, time and place, with ground truth. It would use a catalogue to magnitude 10, a camera model, the monocular's round vignetted field, sky glow, noise, drift, clouds and aircraft. Set aside on 2026-12-30.</p></div>
+      <div class="card"><h3>Indoor planetarium</h3><p>The simulated sky full-screen on a TV or projector in a dark room, photographed by the real phone on the real head. A flat screen seen square-on reproduces sky angles exactly. Keep exposures at 1/15 s or longer with a projector's colour wheel.</p></div>
+    </div>
+  </div></section>
+
+  <section class="part band" id="d-road"><div class="wrap">
+    <h2>Roadmap</h2>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>Phase</th><th>Work</th><th>Done when</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>1. Foundations</td><td>Tooling, repo, reading the 12R, dark frames</td><td>Real camera limits written down</td><td><span class="tag ok">done</span></td></tr>
+        <tr><td>1. Foundations</td><td>Sky simulator; Python core prototype; indoor planetarium</td><td>Star positions agree with astropy to under a pixel; the core solves a real roof frame</td><td><span class="tag no">simulator set aside</span></td></tr>
+        <tr><td>2. App on a tripod (late January)</td><td>App skeleton; sensor pointing; Tonight list</td><td>Capture, record, replay on the phone</td><td><span class="tag ok">built</span></td></tr>
+        <tr><td>2. App on a tripod</td><td>Live stacking and remote view; star-solve refinement</td><td>From the roof: pick the Moon, Jupiter or Orion, the arrows lead there, the live stack shows on the iPad. Field test 6 February</td><td><span class="tag">next</span></td></tr>
+        <tr><td>3. Monocular (early February)</td><td>Arrival tests, measurements, monocular mode, coupler decision</td><td>Monocular frames solve and stack</td><td><span class="tag no">not started</span></td></tr>
+        <tr><td>4. Stage B head (February)</td><td>Freeze requirements, CAD and checks, parts order, one-motor bench test, self-calibration, pointing and tracking loops, tour mode</td><td>A tapped target is centred automatically and held for ten minutes. Field test 8 March</td><td><span class="tag half">firmware only</span></td></tr>
+      </tbody>
+    </table></div>
+    <h3>Loose ends</h3>
+    <ul>
+      <li>Confirm that <i>Allow background activity</i> stops the screen-off freeze.</li>
+      <li>Open <code>pocket.local</code> from an iPad.</li>
+      <li>Check the image orientation of the on-picture arrow and circle against a known object.</li>
+      <li>Make the app refuse Sun targets by default, as the plan requires; today it only warns.</li>
+    </ul>
+    <h3>Open questions</h3>
+    <ul>
+      <li>Which tripod, and will the phone be used bare or in a case? Both set the coupler and head dimensions.</li>
+      <li>Is there a USB-C power bank that supplies 12 V for the motors?</li>
+      <li>Is the iPad the main viewing screen? It decides the remote page's layout.</li>
+      <li>The repository has no licence file yet. The target list is CC-BY-SA-4.0.</li>
+    </ul>
+  </div></section>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <span>Pocket Observatory documentation, January 2027. Built from the repository's READMEs, device notes and code.</span>
+    <a href="https://github.com/praveenchandrahas/pocket-observatory">github.com/praveenchandrahas/pocket-observatory</a>
+  </div>
+</footer>
+
+<script>
+{
+  const views = [...document.querySelectorAll('.view')];
+  const navLinks = [...document.querySelectorAll('nav.views a[data-v]')];
+  const route = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const el = id ? document.getElementById(id) : null;
+    const view = (el && el.closest('.view')) || document.getElementById('home');
+    for (const v of views) v.classList.toggle('on', v === view);
+    for (const a of navLinks) {
+      if (a.dataset.v === view.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    }
+    if (el && el !== view) el.scrollIntoView({behavior: 'instant'}); else window.scrollTo({top: 0, behavior: 'instant'});
+    document.title = view.id === 'guide' ? 'Pocket Observatory: user guide' : view.id === 'developer' ? 'Pocket Observatory: developer guide' : 'Pocket Observatory docs';
+  };
+  addEventListener('hashchange', route);
+  route();
+
+  for (const pre of document.querySelectorAll('.code pre')) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Copy';
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(pre.innerText); b.textContent = 'Copied'; }
+      catch (e) { b.textContent = 'Select and copy'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+    });
+    pre.parentElement.appendChild(b);
+  }
+}
+</script>
+</body>
+</html>
