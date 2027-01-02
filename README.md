@@ -2,7 +2,7 @@
 
 A home-built smart telescope, being built now. The aim: tap a target in a browser, the rig finds it, and the picture builds up on a big screen.
 
-When finished, a OnePlus 12R will sit on a motorised two-axis head and look through a 12x50 monocular. The phone will point the head, track the sky and stack short exposures live, and you will watch and control it from any browser on the same network. Today the phone app exists and has been tried indoors; the head, live stacking and star solving don't exist yet (see [Status](#status)).
+When finished, a OnePlus 12R will sit on a motorised two-axis head and look through a 12x50 monocular. The phone will point the head, track the sky and stack short exposures live, and you will watch and control it from any browser on the same network. Today the phone app exists and has been tried indoors; live stacking is written but hasn't seen real stars, and the head and star solving don't exist yet (see [Status](#status)).
 
 **Documentation:** https://praveenchandrahas.github.io/pocket-observatory/, with a [user guide](https://praveenchandrahas.github.io/pocket-observatory/#guide) and a [developer guide](https://praveenchandrahas.github.io/pocket-observatory/#developer). Both cover what is built and what is planned.
 
@@ -19,7 +19,8 @@ Early build, as of 2027-01-02. Nothing has been pointed at the sky yet.
 | Sensor pointing with one-tap sync, arrows to a target, the Tonight list | Tested in code, never under the sky |
 | Mount firmware (ESP32, two TMC2209 drivers, Bluetooth LE) | Compiles, motion logic passes 13 tests on a computer, no hardware yet |
 | Running with the phone's screen off | OnePlus freezes the app; fix not yet confirmed |
-| Live stacking, star solving, tracking, the motorised head | Not written or built |
+| Live stacking: hot-pixel fixing, star matching, alignment, outlier rejection, the stack in the browser | Written; tested on a computer with fake stars and real 12R dark frames, never on real stars, speed on the phone unmeasured |
+| Star solving, tracking, the motorised head | Not written or built |
 
 Background and decisions: [docs/HANDOVER.md](docs/HANDOVER.md).
 
@@ -37,8 +38,8 @@ flowchart TB
     S["SensorLogger"]
     REC["SessionRecorder"]
     SKY["SkyState"]
-    CORE["core, plain Kotlin<br/>Sky, Bodies, Pointing, Tonight, MountProtocol"]
-    ST["Live stacking, star solving"]
+    CORE["core, plain Kotlin<br/>Sky, Bodies, Pointing, Tonight,<br/>MountProtocol, stack"]
+    ST["Stacker: live stacking, untried on stars<br/>star solving, planned"]
     ML["MountLink, Bluetooth LE"]
   end
   subgraph M["Two-axis head"]
@@ -73,10 +74,17 @@ flowchart LR
   B --> E["Preview<br/>bin to 1024 x 768,<br/>stretch 5th to 99.9th percentile"]
   E --> F["WebSocket /ws<br/>frame JSON, then JPEG"]
   F --> G["Browser shows it"]
+  B --> K{"Stacking on?"}
+  K -- yes --> L["Stacker<br/>fix hot pixels, find stars,<br/>align to the first frame, average"]
+  L --> M["WebSocket /ws<br/>stack JSON, then JPEG"]
+  M --> G
   D -. "/api/replay" .-> B
+
+  classDef planned stroke-dasharray: 5 5
+  class K,L,M planned
 ```
 
-Preview rendering drops frames that arrive while the previous one is still being drawn; recording keeps every frame.
+Preview rendering and stacking each drop frames that arrive while they are still busy with the previous one; recording keeps every frame. Stacking runs on its own thread and has not yet been tried on real stars.
 
 ### Planned: pointing at a target
 

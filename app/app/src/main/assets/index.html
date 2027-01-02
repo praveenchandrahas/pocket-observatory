@@ -84,6 +84,13 @@
       <div class="row"><button id="replay">Replay</button></div>
     </section>
     <section>
+      <h2>Stack</h2>
+      <div class="row" style="margin-top:0"><button id="stackon">Start stacking</button><button id="stackreset">Reset</button></div>
+      <div class="row"><button id="showlive" class="on">Live view</button><button id="showstack">Stack view</button></div>
+      <dl id="stackinfo" style="margin-top:8px"></dl>
+      <div style="margin-top:8px;font-size:13px"><a id="stackfull" href="/api/stack.jpg?full=1" target="_blank" style="color:var(--accent)">Full-size stack</a></div>
+    </section>
+    <section>
       <h2>Latest frame</h2>
       <dl id="info"></dl>
     </section>
@@ -93,7 +100,10 @@
 <script>
 const $ = id => document.getElementById(id);
 const api = (path, params) => fetch('/api/' + path + (params ? '?' + new URLSearchParams(params) : '')).then(r => r.json());
-let status = null, lastUrl = null;
+let status = null;
+// Pictures arrive as a JSON message ("frame" or "stack") followed by the JPEG it describes.
+let viewMode = 'live', pending = null;
+const urls = { live: null, stack: null };
 
 function showFrame(f) {
   const s = f.stats || {};
@@ -118,6 +128,39 @@ function showStatus(s) {
   $('log').textContent = s.log.slice(-12).map(l => { const i = l.indexOf(' '); return new Date(+l.slice(0, i)).toLocaleTimeString() + ' ' + l.slice(i + 1); }).join('\n');
   if (s.last_frame && !$('info').children.length) showFrame(s.last_frame);
   showMount(s.mount);
+  if (s.stack) showStack(s.stack);
+}
+
+function showStack(st) {
+  // After a reset the old picture no longer exists on the phone either.
+  if (st.frames === 0 && urls.stack) { URL.revokeObjectURL(urls.stack); urls.stack = null; if (viewMode === 'stack') showImage(); }
+  $('stackon').textContent = st.enabled ? 'Stop stacking' : 'Start stacking';
+  $('stackon').classList.toggle('on', !!st.enabled);
+  const l = st.last || {}, ms = l.ms || {};
+  const f = (v, d) => v != null ? v.toFixed(d) : '-';
+  const rows = [
+    ['Frames stacked', st.frames], ['Total exposure', st.total_exposure_s ? f(st.total_exposure_s, 0) + ' s' : '-'],
+    ['Turned away', st.rejected], ['Skipped (busy)', st.dropped],
+    ['Last frame', l.reason ?? '-'], ['Stars found', l.stars], ['Matched', l.matched],
+    ['Alignment error', l.accepted && l.matched ? f(l.rms_px, 2) + ' px' : '-'],
+    ['Shift', l.accepted ? `${f(l.shift_x_px, 1)}, ${f(l.shift_y_px, 1)} px, ${f(l.rotation_deg, 2)}°` : '-'],
+    ['Time', ms.prepare != null ? `${ms.prepare + ms.detect + ms.align + ms.stack + (st.render_ms || 0)} ms` : '-'],
+  ];
+  $('stackinfo').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v ?? '-'}</dd>`).join('');
+}
+
+function showImage() {
+  const u = urls[viewMode];
+  if (u) { $('img').src = u; $('img').hidden = false; $('empty').hidden = true; }
+  else { $('img').hidden = true; $('empty').hidden = false; $('empty').textContent = viewMode === 'stack' ? 'No stack yet' : 'No picture yet'; }
+  drawGuide();
+}
+
+function setView(mode) {
+  viewMode = mode;
+  $('showlive').classList.toggle('on', mode === 'live');
+  $('showstack').classList.toggle('on', mode === 'stack');
+  showImage();
 }
 
 async function refresh() { try { showStatus(await api('status')); } catch (e) { $('conn').textContent = 'Phone not reachable'; } }
@@ -126,10 +169,21 @@ function connect() {
   const ws = new WebSocket(`ws://${location.host}/ws`);
   ws.binaryType = 'blob';
   ws.onmessage = e => {
-    if (typeof e.data === 'string') { const m = JSON.parse(e.data); if (m.frame) showFrame(m.frame); if (m.event) refresh(); return; }
-    const url = URL.createObjectURL(e.data);
-    $('img').src = url; $('empty').hidden = true;
-    if (lastUrl) URL.revokeObjectURL(lastUrl); lastUrl = url;
+    if (typeof e.data === 'string') {
+      const m = JSON.parse(e.data);
+      // Only these two are followed by a picture; events and stack_status are not.
+      if (m.frame) { pending = 'live'; showFrame(m.frame); }
+      else if (m.stack) { pending = 'stack'; showStack(m.stack); }
+      if (m.stack_status) showStack(m.stack_status);
+      if (m.event) refresh();
+      return;
+    }
+    const kind = pending; pending = null;
+    if (!kind) return;
+    const old = urls[kind];
+    urls[kind] = URL.createObjectURL(e.data);
+    if (kind === viewMode) showImage();
+    if (old) URL.revokeObjectURL(old);
   };
   ws.onclose = () => setTimeout(connect, 2000);
   const ping = setInterval(() => ws.readyState === 1 ? ws.send('ping') : clearInterval(ping), 3000);
@@ -175,7 +229,8 @@ async function refreshPointing() {
 function drawGuide() {
   const img = $('img'), arrow = $('arrow'), mark = $('mark'), guide = $('guide');
   const t = point && point.target;
-  if (!t || !img.naturalWidth) { arrow.style.display = mark.style.display = guide.style.display = 'none'; return; }
+  // The guide marks positions in the live frame; the stack is on its reference frame's grid.
+  if (!t || !img.naturalWidth || viewMode !== 'live') { arrow.style.display = mark.style.display = guide.style.display = 'none'; return; }
   guide.style.display = 'block';
   guide.innerHTML = `${t.label}: ${t.off_deg.toFixed(1)}° away` + (point.sun_warning ? ' <span class="warn">SUN NEAR</span>' : '');
   if (t.pixel_x != null) {
@@ -230,6 +285,10 @@ $('snap').onclick = async () => { await apply(); api('snap'); };
 $('dng').onclick = async () => { await apply(); api('snap', { dng: 1 }); };
 $('rec').onclick = () => api('record', { on: status?.recording.session ? 0 : 1 }).then(refresh);
 $('replay').onclick = () => (status?.replaying ? api('replay', { stop: 1 }) : api('replay', { session: $('sessions').value, interval_ms: 1000 })).then(refresh);
+$('stackon').onclick = () => api('stack', { on: status?.stack?.enabled ? 0 : 1 }).then(refresh);
+$('stackreset').onclick = () => api('stack/reset').then(refresh);
+$('showlive').onclick = () => setView('live');
+$('showstack').onclick = () => setView('stack');
 $('night').onclick = () => $('night').classList.toggle('on', document.body.classList.toggle('night'));
 init();
 </script>

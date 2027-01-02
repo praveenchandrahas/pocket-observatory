@@ -21,6 +21,7 @@ import io.github.praveenchandrahas.pocketobservatory.net.LanAddress
 import io.github.praveenchandrahas.pocketobservatory.net.LanName
 import io.github.praveenchandrahas.pocketobservatory.sensors.SensorLogger
 import io.github.praveenchandrahas.pocketobservatory.session.SessionRecorder
+import io.github.praveenchandrahas.pocketobservatory.stack.Stacker
 import io.github.praveenchandrahas.pocketobservatory.web.WebServer
 import java.io.File
 import java.util.concurrent.Executors
@@ -46,6 +47,7 @@ class RigService : Service() {
   private lateinit var recorder: SessionRecorder
   lateinit var sky: SkyState; private set
   lateinit var mount: MountLink; private set
+  lateinit var stacker: Stacker; private set
   private var web: WebServer? = null
   private var lanName: LanName? = null
   private var wakeLock: PowerManager.WakeLock? = null
@@ -78,6 +80,12 @@ class RigService : Service() {
     recorder = SessionRecorder(filesRoot.apply { mkdirs() })
     sky = SkyState(this, sensors)
     mount = MountLink(this, ::event)
+    stacker = Stacker(
+      onEvent = ::event,
+      publish = { st, jpeg -> web?.broadcastPair(JSONObject().put("stack", st).toString(), jpeg) },
+      // A different key from "stack", so the page doesn't wait for a picture after it.
+      publishStatus = { st -> web?.broadcastText(JSONObject().put("stack_status", st).toString()) },
+    )
     web = WebServer(PORT, this).apply { start(0, true) }
     lanName = LanName(this) { addrs ->
       nm.notify(1, notification(addrs))
@@ -95,6 +103,7 @@ class RigService : Service() {
     web?.stop()
     lanName?.stop()
     mount.shutdown()
+    stacker.shutdown()
     camera?.shutdown()
     sensors.shutdown()
     wakeLock?.release()
@@ -186,6 +195,8 @@ class RigService : Service() {
   private fun onFrame(f: RawFrame) {
     framesSeen++
     if (!f.meta.has("replayed_from")) recorder.write(f)
+    // Before the preview's early return: the stack takes frames the preview skips, and drops its own.
+    stacker.offer(f)
     // Rendering is skipped while the previous frame is still being drawn.
     if (!rendering.compareAndSet(false, true)) return
     render.execute {
@@ -196,8 +207,7 @@ class RigService : Service() {
         val info = JSONObject(f.meta.toString()).put("index", f.index)
           .put("stats", Preview.statsJson(stats)).put("render_ms", SystemClock.elapsedRealtime() - t0)
         lastFrame = info
-        web?.broadcastText(JSONObject().put("frame", info).toString())
-        web?.broadcastBinary(jpeg)
+        web?.broadcastPair(JSONObject().put("frame", info).toString(), jpeg)
       } catch (e: Throwable) {
         event("preview failed: $e")
       } finally {
@@ -229,6 +239,7 @@ class RigService : Service() {
     o.put("lan_name", JSONObject().put("host", LanName.HOST).put("port", PORT)
       .put("answered", lanName?.answered ?: 0).put("error", lanName?.lastError ?: JSONObject.NULL))
     o.put("mount", mountStatus())
+    o.put("stack", stacker.status())
     o.put("log", JSONArray(synchronized(log) { log.toList() }))
     return o
   }

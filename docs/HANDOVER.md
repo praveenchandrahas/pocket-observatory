@@ -59,11 +59,12 @@ Done:
 
 Not done:
 
-- No star-solving or stacking code.
+- No star-solving code. Live stacking is written (below) but has not seen real stars.
 - Nothing has been bought.
 - The 12R's camera limits were read from the device on 2026-12-30 (`docs/device-12r.md`). No frame has been captured yet.
 - App skeleton (2026-12-30, see `app/README.md`): manual RAW capture on camera ID 2, live preview, sensor logging, recording, replay and the web page. Exposures of 2, 5 and 30 s were proved on the phone, indoors.
 - Sky maths, Sun/Moon/planet positions, sensor pointing with one-tap sync, the "Tonight" list (151 deep-sky targets from OpenNGC plus the planets and Moon) and the phone side of the mount link (2026-12-30, `app/core/`). The sky maths is tested against astropy; pointing is tested in code only, not yet under the sky.
+- Live stacking (2027-01-02, `app/core/.../core/stack/`, `app/.../stack/Stacker.kt`): hot-pixel fixing, star detection, alignment, a running mean with outlier rejection, the stack in the browser. Written in Kotlin in `app/core`. Tested on the computer with fake stars and with fake stars drawn on real 12R dark frames; never run on real stars, speed on the phone unmeasured.
 - Dark frames at ISO 800 and 3200, 2 to 30 s (2026-12-30, `docs/device-12r.md`).
 - Mount firmware (2026-12-30, see `firmware/README.md`): written, compiles for the ESP32, and its motion logic passes 13 tests on the computer. Never run on hardware.
 - The sky simulator was set aside at the user's request on 2026-12-30.
