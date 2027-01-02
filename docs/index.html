@@ -108,6 +108,19 @@ dl.gl dt{font-weight:600}dl.gl dd{margin:0;color:var(--ink);opacity:.9}
 @media (max-width:760px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .figs div{border-top:2px solid var(--accent);padding-top:10px}
 .figs span{display:block;color:var(--dim);font-size:14px;margin-top:6px}
+.tl{display:grid;gap:8px;max-width:1100px;margin:10px 0 18px}
+.tl .r{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);gap:6px 16px;align-items:center}
+.tl .lab b{display:block;font-size:15px;font-weight:600;line-height:1.3}.tl .lab span{display:block;color:var(--dim);font-size:13.5px;line-height:1.35}
+.tl .trk{position:relative;height:30px;background:var(--panel);border-radius:6px}
+.tl .ax .trk{background:none;height:22px}
+.tl .bar{position:absolute;top:7px;bottom:7px;background:var(--accent);border-radius:4px}
+.tl .ms{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;transform:rotate(45deg);background:var(--ink)}
+.tl .msl{position:absolute;top:50%;transform:translateY(-50%);font-size:13px;color:var(--ink);white-space:nowrap}
+.tl .ln{position:absolute;top:0;bottom:0;border-left:1px dashed #5a5148}
+.tl .now{position:absolute;top:-3px;bottom:-3px;border-left:2px solid var(--ink);opacity:.8}
+.tl .tick{position:absolute;top:2px;font-size:13px;color:var(--dim);white-space:nowrap}
+.tl .key{color:var(--dim);font-size:13.5px}
+@media (max-width:600px){.tl .r{grid-template-columns:minmax(0,1fr)}.tl .ax .lab{display:none}}
 footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px}
 footer .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-between}
 @media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dim)}.stack td:empty{display:none}.scroll .name{position:sticky;inset-inline-start:0;background:var(--bg)}}
@@ -417,12 +430,7 @@ footer .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-bet
   <section class="part band" id="g-next"><div class="wrap">
     <h2>The plan, month by month</h2>
     <p>The build runs from January to March 2027, with a trip to a dark site around each new moon, when the sky is darkest: <b>7 January</b>, <b>6 February</b> and <b>8 March</b>.</p>
-    <div class="steps">
-      <div class="step"><b>January: the phone on a tripod</b><span>Live stacking in the app and on your screen. Star solving, so the rig knows exactly where it points. First real-sky frames from the roof: focus, pointing and arrows checked.</span></div>
-      <div class="step"><b>6 February: first field test</b><span>From a plain tripod: pick the Moon, Jupiter or Orion, follow the arrows, and watch the live stack on the iPad.</span></div>
-      <div class="step"><b>February: the monocular</b><span>Tests on arrival, then a monocular mode in the app (round mask, even brightness, finer scale, fainter targets). A printed coupler if the clip wobbles.</span></div>
-      <div class="step"><b>8 March: the motorised head</b><span>Design, print and wire the head. Automatic pointing, tracking, tour mode. Goal: a tapped target centred and held for ten minutes.</span></div>
-    </div>
+    <div class="tl" data-tl role="img" aria-label="Timeline from January to March 2027: live stacking and star solving through January, a field test on 6 February, the monocular in February, and the motorised head through February to a field test on 8 March."></div>
     <p style="color:var(--dim)">The dates are targets. The steps depend on each other, so a slip in one moves the rest.</p>
   </div></section>
 
@@ -598,12 +606,7 @@ pio run -e esp32dev -t upload</code></pre></div>
     <h2>Android app: one service owns everything</h2>
     <p><code>RigService</code> is a foreground service (type <code>camera</code>) holding a partial wake lock. It owns the camera, the sensors, the recorder, <code>SkyState</code>, <code>MountLink</code>, the web server and the mDNS responder. <code>MainActivity</code> only starts it and draws the dim red status screen with the address and QR code.</p>
     <h3>The frame path</h3>
-    <div class="steps">
-      <div class="step"><b>Capture</b><span><code>CameraController</code> on its own thread pairs each RAW image with its capture result into a <code>RawFrame</code> (ShortArray, metadata JSON).</span></div>
-      <div class="step"><b>Record</b><span><code>RigService.onFrame</code> hands live frames to <code>SessionRecorder</code>; replayed frames are skipped.</span></div>
-      <div class="step"><b>Render</b><span>On a single-thread executor, <code>Preview.render</code> bins 2x2 Bayer cells by 2 to 1024 x 768 and stretches the 5th to 99.9th percentile. Frames arriving mid-render are dropped from the preview only.</span></div>
-      <div class="step"><b>Broadcast</b><span>WebServer sends <code>{"frame":{...}}</code> then the JPEG as a binary message to every socket.</span></div>
-    </div>
+    <figure style="max-width:1000px;margin:6px 0 20px"><div class="scroll"><svg class="arch" viewBox="0 0 1000 240" role="img" aria-label="Each RAW frame from the camera becomes a RawFrame; it is recorded when recording is on, rendered to a small JPEG and broadcast over the WebSocket to every browser; recorded sessions can be replayed back into the same path." style="color:var(--ink)"><defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><rect x="10" y="130" width="170" height="70" rx="6" fill="var(--panel)" stroke="var(--line)"/><text class="t" x="22" y="152">Camera2 capture</text><text class="d" x="22" y="169">ID 2, manual RAW</text><text class="d" x="22" y="186">4096 x 3072, BGGR</text><rect x="230" y="130" width="170" height="70" rx="6" fill="var(--panel)" stroke="var(--line)"/><text class="t" x="242" y="152">RawFrame</text><text class="d" x="242" y="169">samples + metadata</text><text class="mono d" x="242" y="186">RigService.onFrame</text><rect x="450" y="130" width="180" height="70" rx="6" fill="var(--panel)" stroke="var(--line)"/><text class="t" x="462" y="152">Preview.render</text><text class="d" x="462" y="169">bin to 1024 x 768</text><text class="d" x="462" y="186">stretch 5th to 99.9th pct</text><rect x="680" y="130" width="150" height="70" rx="6" fill="var(--panel)" stroke="var(--line)"/><text class="t" x="692" y="152">/ws broadcast</text><text class="d" x="692" y="169">frame JSON,</text><text class="d" x="692" y="186">then JPEG</text><rect x="870" y="130" width="120" height="70" rx="6" fill="var(--panel)" stroke="var(--line)"/><text class="t" x="882" y="152">Browser</text><text class="d" x="882" y="169">picture, panels</text><line x1="180" y1="165" x2="228" y2="165" stroke="currentColor" marker-end="url(#ar2)"/><line x1="400" y1="165" x2="448" y2="165" stroke="currentColor" marker-end="url(#ar2)"/><line x1="630" y1="165" x2="678" y2="165" stroke="currentColor" marker-end="url(#ar2)"/><line x1="830" y1="165" x2="868" y2="165" stroke="currentColor" marker-end="url(#ar2)"/><text class="d" x="456" y="222" style="fill:var(--accent)">still drawing? skip this one</text><path d="M300 130 V52 H438" fill="none" stroke="currentColor" marker-end="url(#ar2)"/><polygon points="480,28 522,52 480,76 438,52" fill="var(--panel2)" stroke="var(--line)"/><text x="480" y="56" text-anchor="middle" style="font-size:11.5px">recording?</text><line x1="522" y1="52" x2="578" y2="52" stroke="currentColor" marker-end="url(#ar2)"/><text class="d" x="536" y="44">yes</text><rect x="580" y="20" width="240" height="64" rx="6" fill="var(--panel)" stroke="var(--line)"/><text class="t" x="592" y="42">SessionRecorder</text><text class="mono d" x="592" y="59">f000001.raw + .json, sensors.csv</text><path d="M640 84 C 600 118, 440 104, 394 128" fill="none" stroke="currentColor" stroke-dasharray="5 4" marker-end="url(#ar2)"/><text class="mono d" x="540" y="128">/api/replay</text></svg></div><figcaption>Every live frame is recorded when recording is on; replayed frames re-enter at RawFrame and are not recorded again. The preview renders on one thread and skips frames that arrive while it is busy, so the browser may see fewer frames than the camera takes.</figcaption></figure>
     <div class="tbl"><table class="stack">
       <thead><tr><th>File</th><th>Role</th></tr></thead>
       <tbody>
@@ -866,7 +869,8 @@ frame = np.fromfile("f000001.raw", dtype="&lt;u2").reshape(3072, 4096)</code></p
       <div class="step"><b>Star solving</b><span>Corrects to the pixel whenever stars are visible; the sensor guess narrows the search. <span class="tag no">not written</span></span></div>
     </div>
     <p>Sensors alone are enough for the bare phone's 72° field. They aren't enough for the monocular's 5° field or for aligning frames when stacking.</p>
-    <div class="grid2" style="margin-top:8px">
+    <h3>The GoTo loop</h3><figure style="max-width:1000px;margin:6px 0 20px"><div class="scroll"><svg class="arch" viewBox="0 0 1000 290" role="img" aria-label="Planned GoTo loop: tap a target, check the Sun, take the rough direction from sensors and sync, move, settle, take a frame, solve the stars, and repeat until centred; then track and stack." style="color:var(--ink)"><defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker><marker id="ar3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs><rect x="10" y="40" width="130" height="56" rx="6" fill="var(--panel)" stroke="var(--line)"/><text class="t" x="22" y="62">Tap a target</text><text class="d" x="22" y="79">Tonight list</text><polygon points="195,40 237,68 195,96 153,68" fill="var(--panel2)" stroke="var(--line)"/><text x="195" y="72" text-anchor="middle" style="font-size:11.5px">Sun &lt; 20°?</text><line x1="140" y1="68" x2="151" y2="68" stroke="currentColor" marker-end="url(#ar3)"/><line x1="195" y1="96" x2="195" y2="148" stroke="currentColor" marker-end="url(#ar3)"/><text class="d" x="203" y="126">yes</text><rect x="135" y="150" width="120" height="52" rx="6" fill="var(--panel)" stroke="var(--line)"/><text class="t" x="147" y="172">Warn</text><text class="d" x="147" y="189">plan: refuse</text><line x1="237" y1="68" x2="273" y2="68" stroke="currentColor" marker-end="url(#ar3)"/><text class="d" x="244" y="60">no</text><rect x="275" y="40" width="150" height="56" rx="6" fill="var(--panel)" stroke="var(--line)"/><text class="t" x="287" y="62">Rough direction</text><text class="d" x="287" y="79">sensors + sync</text><rect x="465" y="40" width="110" height="56" rx="6" fill="var(--panel)" stroke="currentColor" stroke-opacity=".55" stroke-dasharray="5 4"/><text class="t" x="477" y="62">Move</text><text class="d" x="477" y="79">head slews</text><rect x="615" y="40" width="110" height="56" rx="6" fill="var(--panel)" stroke="currentColor" stroke-opacity=".55" stroke-dasharray="5 4"/><text class="t" x="627" y="62">Settle</text><text class="d" x="627" y="79">gyroscope quiet</text><rect x="765" y="40" width="100" height="56" rx="6" fill="var(--panel)" stroke="var(--line)"/><text class="t" x="777" y="62">Frame</text><text class="d" x="777" y="79">2 to 5 s</text><rect x="890" y="40" width="100" height="56" rx="6" fill="var(--panel)" stroke="currentColor" stroke-opacity=".55" stroke-dasharray="5 4"/><text class="t" x="902" y="62">Solve</text><text class="d" x="902" y="79">star pattern</text><line x1="425" y1="68" x2="463" y2="68" stroke="currentColor" marker-end="url(#ar3)"/><line x1="575" y1="68" x2="613" y2="68" stroke="currentColor" marker-end="url(#ar3)"/><line x1="725" y1="68" x2="763" y2="68" stroke="currentColor" marker-end="url(#ar3)"/><line x1="865" y1="68" x2="888" y2="68" stroke="currentColor" marker-end="url(#ar3)"/><line x1="940" y1="96" x2="940" y2="150" stroke="currentColor" marker-end="url(#ar3)"/><polygon points="940,152 982,180 940,208 898,180" fill="var(--panel2)" stroke="currentColor" stroke-opacity=".55" stroke-dasharray="5 4"/><text x="940" y="184" text-anchor="middle" style="font-size:11.5px">Centred?</text><path d="M898 180 H520 V98" fill="none" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#ar3a)"/><text x="660" y="172" style="fill:var(--accent)">no: correct and try again</text><path d="M940 208 V250 H862" fill="none" stroke="currentColor" marker-end="url(#ar3)"/><text class="d" x="948" y="236">yes</text><rect x="700" y="226" width="160" height="50" rx="6" fill="var(--panel)" stroke="currentColor" stroke-opacity=".55" stroke-dasharray="5 4"/><text class="t" x="712" y="248">Track</text><text class="d" x="712" y="265">correct every frame</text><line x1="700" y1="251" x2="652" y2="251" stroke="currentColor" marker-end="url(#ar3)"/><rect x="470" y="226" width="180" height="50" rx="6" fill="var(--panel)" stroke="currentColor" stroke-opacity=".55" stroke-dasharray="5 4"/><text class="t" x="482" y="248">Stack and stream</text><text class="d" x="482" y="265">picture builds up</text></svg></div><figcaption>Solid steps exist today; dashed ones need the head or star solving. The loop repeats move, settle, frame and solve until the target is centred, then hands over to tracking, which keeps correcting from the stars on every frame.</figcaption></figure>
+        <div class="grid2" style="margin-top:8px">
       <div class="card"><h3>Live stacking</h3><ul>
         <li>Calibrate with a dark-frame library keyed by exposure, ISO and temperature band, plus a hot-pixel map; flats for the monocular.</li>
         <li>Detect stars, align each frame to the stack by shift and rotation (an alt-azimuth head rotates the field slowly, so the corners of a long stack get cropped), and reject outliers such as satellites and aircraft.</li>
@@ -942,6 +946,7 @@ frame = np.fromfile("f000001.raw", dtype="&lt;u2").reshape(3072, 4096)</code></p
 
   <section class="part band" id="d-road"><div class="wrap">
     <h2>Roadmap</h2>
+    <div class="tl" data-tl role="img" aria-label="Timeline from January to March 2027, the same as in the user guide."></div>
     <div class="tbl"><table class="stack">
       <thead><tr><th>Phase</th><th>Work</th><th>Done when</th><th>State</th></tr></thead>
       <tbody>
@@ -993,6 +998,33 @@ frame = np.fromfile("f000001.raw", dtype="&lt;u2").reshape(3072, 4096)</code></p
     if (el && el !== view) el.scrollIntoView({behavior: 'instant'}); else window.scrollTo({top: 0, behavior: 'instant'});
     document.title = view.id === 'guide' ? 'Pocket Observatory: user guide' : view.id === 'developer' ? 'Pocket Observatory: developer guide' : 'Pocket Observatory docs';
   };
+
+  const T0 = new Date(2027, 0, 1), T1 = new Date(2027, 2, 16), span = T1 - T0;
+  const pct = d => Math.max(0, Math.min(100, (d - T0) / span * 100));
+  const D = (m, d) => new Date(2027, m - 1, d);
+  const moons = [D(1, 7), D(2, 6), D(3, 8)];
+  const rows = [
+    ['Live stacking and star solving', 'The picture builds up as you watch; the rig knows where it points', D(1, 2), D(2, 1)],
+    ['First roof frames', 'Focus at infinity, pointing and arrows checked under the sky', D(1, 5), D(1, 25)],
+    ['Field test on a plain tripod', 'Pick the Moon, Jupiter or Orion, follow the arrows, watch the stack', D(2, 6)],
+    ['Monocular', 'Arrival tests, monocular mode, a printed coupler if the clip wobbles', D(2, 1), D(2, 21)],
+    ['Motorised head', 'Design, print, wire, bench test, pointing and tracking loops', D(2, 1), D(3, 8)],
+    ['Field test with the head', 'A tapped target centred and held for ten minutes', D(3, 8)],
+  ];
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  const showNow = now >= T0 && now <= T1;
+  const lines = moons.map(m => `<i class="ln" style="left:${pct(m)}%"></i>`).join('') + (showNow ? `<i class="now" style="left:${pct(now)}%"></i>` : '');
+  const fmt = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const ticks = [D(1, 1), D(1, 15), D(2, 1), D(2, 15), D(3, 1)];
+  const html = `<div class="r ax"><div class="lab"></div><div class="trk">${ticks.map(t => `<span class="tick" style="left:${pct(t)}%">${fmt(t)}</span>`).join('')}</div></div>` +
+    rows.map(([name, note, a, b]) => {
+      const mark = b ? `<i class="bar" style="left:${pct(a)}%;width:${pct(b) - pct(a)}%"></i>`
+        : `<i class="ms" style="left:${pct(a)}%"></i><span class="msl" style="${pct(a) > 70 ? 'right:' + (100 - pct(a) + 2) + '%' : 'left:calc(' + pct(a) + '% + 14px)'}">${fmt(a)}</span>`;
+      return `<div class="r"><div class="lab"><b>${name}</b><span>${note}</span></div><div class="trk">${lines}${mark}</div></div>`;
+    }).join('') +
+    `<div class="key">Dashed lines: new-moon dark-site dates, ${moons.map(fmt).join(', ')}.${showNow ? ' Solid line: today.' : ''}</div>`;
+  for (const el of document.querySelectorAll('[data-tl]')) el.innerHTML = html;
+
   addEventListener('hashchange', route);
   route();
 
