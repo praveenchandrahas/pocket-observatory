@@ -72,6 +72,7 @@ Not done:
 - OnePlus freezes the app with the screen off, even with the foreground service, the wake lock and Android's battery exemption. *Allow background activity* in the app's battery settings is the likely fix; see `app/README.md`.
 - The GitHub repo was created on 2026-12-30: https://github.com/praveenchandrahas/pocket-observatory (public).
 - No monocular in hand, so nothing that depends on its dimensions has been designed.
+- Stage B head, draft v0.1 (2027-01-02, `mount/stage-b/`): single-arm layout, 16:1 belt on smooth drums, 608 bearings, 13 parts. Solids and clearances checked on screen (`check.py`, numpy only, a different method from the trimesh routine below) with placeholder optic and phone sizes. Untested; not to be ordered until the monocular, the 12R in its case and the tripod top are measured. The firmware's default pan limit (one turn) must drop to about ±160° for this belt layout.
 
 ## 5. Key numbers
 

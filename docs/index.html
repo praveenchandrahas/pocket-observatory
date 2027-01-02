@@ -151,7 +151,7 @@ footer .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-bet
       <div>
         <h1>A smart telescope built from a phone</h1>
         <p class="lede" style="margin-top:16px">A OnePlus 12R looks through a small monocular on a motorised head. You will pick a target in a browser on your iPad or laptop, the rig will point at it, and the picture will build up on the big screen.</p>
-        <div class="status"><b>Early build, January 2027.</b> The phone app takes long RAW exposures, streams them to your browser, shows arrows towards a target and lists what is up tonight. It has been tried indoors only. The motorised head isn't built yet. Live stacking is written but hasn't yet seen real stars, and star solving isn't written.</div>
+        <div class="status"><b>Early build, January 2027.</b> The phone app takes long RAW exposures, streams them to your browser, shows arrows towards a target and lists what is up tonight. It has been tried indoors only. The motorised head is drafted in CAD but not printed or built. Live stacking is written but hasn't yet seen real stars, and star solving isn't written.</div>
         <div class="doors">
           <a class="door" href="#guide"><b>User guide</b><span>Setting up, the remote screen, your first night out, fixes for common problems, and how the finished rig will work.</span></a>
           <a class="door" href="#developer"><b>Developer</b><span>Architecture, building, the protocols, sky maths, firmware and tests, plus the planned stacking, solving, tracking and head design.</span></a>
@@ -207,7 +207,7 @@ footer .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-bet
           <g>
             <line x1="118" y1="176" x2="72" y2="146" stroke="#a39789"/><text x="20" y="122">OnePlus 12R</text><text class="dimt" x="20" y="138">camera and brains</text>
             <line x1="300" y1="186" x2="330" y2="222" stroke="#a39789"/><text x="318" y="240">12x50 monocular</text>
-            <line x1="276" y1="300" x2="304" y2="334" stroke="#a39789"/><text x="306" y="350">two-axis head</text><text class="dimt" x="306" y="366">not built yet</text>
+            <line x1="276" y1="300" x2="304" y2="334" stroke="#a39789"/><text x="306" y="350">two-axis head</text><text class="dimt" x="306" y="366">drafted, not built</text>
             <text class="dimt" x="30" y="400">tripod with 1/4" screw</text>
           </g>
           <!-- wifi link -->
@@ -257,7 +257,7 @@ footer .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-bet
       <div><span>Live picture in your browser<small>At pocket.local:8080 or the phone's address; used from a laptop, not yet from an iPad</small></span><span class="tag ok">works</span></div>
       <div><span>Record a session and replay it<small>Every frame and every motion-sensor reading</small></span><span class="tag ok">works</span></div>
       <div><span>Tonight list and arrows to a target<small>Built and tested in code, not yet tried under the sky</small></span><span class="tag half">untested outdoors</span></div>
-      <div><span>Motorised head<small>Firmware is written, but the head is not designed or built</small></span><span class="tag no">not built</span></div>
+      <div><span>Motorised head<small>Firmware is written and the head is drafted in CAD (checked on screen); nothing printed or built</small></span><span class="tag no">not built</span></div>
       <div><span>Live stacking<small>Written and tested on the computer with fake stars and real dark frames; never tried on real stars, and its speed on the phone is unmeasured</small></span><span class="tag half">untested on stars</span></div>
       <div><span>Star solving, automatic tracking</span><span class="tag no">not written</span></div>
     </div>
@@ -569,7 +569,8 @@ footer .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-bet
         <tr><td><code>data/device/</code></td><td>Camera readout summary; raw dumps are git-ignored (device identifiers)</td></tr>
         <tr><td><code>docs/</code></td><td>Handover, device notes, background plans, this site</td></tr>
         <tr><td><code>mount/stage-a-v0.2/</code></td><td>Old head CAD: reference only, do not print</td></tr>
-        <tr><td><code>mount/stage-b/</code>, <code>optics/</code></td><td>To be designed once the monocular and tripod are measured</td></tr>
+        <tr><td><code>mount/stage-b/</code></td><td>Draft head: <code>pocket_head.scad</code>, 13 STLs, <code>check.py</code> (solids and clearance sweep, numpy only), <code>mass.py</code>. Placeholder optic and phone sizes; untested</td></tr>
+        <tr><td><code>optics/</code></td><td>To be designed once the monocular is measured</td></tr>
       </tbody>
     </table></div>
   </div></section>
@@ -747,9 +748,9 @@ frame = np.fromfile("f000001.raw", dtype="&lt;u2").reshape(3072, 4096)</code></p
         <tr><td>Pins</td><td>Pan STEP 25 / DIR 26; tilt STEP 32 / DIR 33; enable 27 (active low); UART 16/17; supply sense 34 via 100k/10k</td><td>Check against the board actually bought</td></tr>
         <tr><td>Run current</td><td>800 mA, hold 40%</td><td>Depends on the motor</td></tr>
         <tr><td>Microsteps</td><td>256</td><td>Needs the drivers' UART wired; pins alone stop at 64</td></tr>
-        <tr><td>Gear ratio</td><td>16:1 (16-tooth pinion, 256-tooth ring)</td><td>Set by the printed pulley</td></tr>
+        <tr><td>Gear ratio</td><td>16:1 (16-tooth pinion, belt clamped teeth-in round a 161 mm smooth drum)</td><td>Calibrate: the belt's pitch line on a smooth drum is approximate</td></tr>
         <tr><td>Acceleration</td><td>120,000 microsteps/s²</td><td>Payload and stiffness</td></tr>
-        <tr><td>Travel</td><td>Pan ±1 turn; tilt −5° to +90° from the power-on position</td><td>The phone should set real limits</td></tr>
+        <tr><td>Travel</td><td>Pan ±1 turn; tilt −5° to +90° from the power-on position</td><td>Must change: the Stage B draft's clamped pan belt allows only about ±160°. The phone should set real limits</td></tr>
       </tbody>
     </table></div>
   </div></section>
