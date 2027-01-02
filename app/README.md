@@ -2,7 +2,7 @@
 
 Runs on the OnePlus 12R. It owns the camera and the motion sensors and serves a web page; you watch and control it from a browser on another device on the same network.
 
-**Status (2026-12-30):** a working skeleton. Manual RAW capture, live preview, sensor logging, recording and replay run on the phone. Sensor pointing with sync and on-screen guidance, the "Tonight" target list and the Bluetooth link to the mount are written; the sky maths is tested against astropy, but pointing has not been tried under the sky and the mount link has no hardware to talk to. Live stacking and star solving are not written yet.
+**Status (2026-12-30):** a working skeleton. Manual RAW capture, live preview, sensor logging, recording and replay run on the phone. Sensor pointing with sync and on-screen guidance, the "Tonight" target list and the Bluetooth link to the mount are written; the sky maths is tested against astropy, but pointing has not been tried under the sky and the mount link has no hardware to talk to. Live stacking is written (2027-01-02) and tested on the computer with fake stars and real dark frames, but has never run on real stars, and its speed on the phone is unmeasured. Star solving is not written yet.
 
 ## What works, as tested on the 12R
 
@@ -41,7 +41,7 @@ If the name does not open (some campus and hotel networks block multicast), use 
 | Module | What |
 |---|---|
 | `app/` | The Android app |
-| `core/` | Sky maths, pointing, the target list and the mount message format, in plain Kotlin with no Android in it. Runs and is tested on the computer: `./gradlew :core:test` |
+| `core/` | Sky maths, pointing, the target list, the mount message format and the live stack, in plain Kotlin with no Android in it. Runs and is tested on the computer: `./gradlew :core:test` |
 
 ## Layout
 
@@ -53,6 +53,7 @@ If the name does not open (some campus and hotel networks block multicast), use 
 | `camera/Preview.kt` | Turns a RAW frame into a small stretched JPEG |
 | `sensors/SensorLogger.kt` | Accelerometer, gyroscope, magnetometer, gravity and rotation vectors |
 | `session/SessionRecorder.kt` | Writes sessions to disk and reads them back |
+| `stack/Stacker.kt` | Runs the live stack on its own thread and sends the stack to the browser |
 | `web/WebServer.kt` | The web page, the API and the picture feed |
 | `assets/index.html` | The remote screen |
 | `SkyState.kt` | Site, pointing, sync, chosen target, Tonight list |
@@ -62,6 +63,10 @@ If the name does not open (some campus and hotel networks block multicast), use 
 | `core/.../Pointing.kt` | Phone orientation to camera direction; sync; arrows and target position on the picture |
 | `core/.../Tonight.kt` | Targets, optics, ranking, darkness, Sun keep-out |
 | `core/.../MountProtocol.kt` | Mount messages, matching the firmware byte for byte |
+| `core/.../stack/Mosaic.kt` | Hot-pixel fixing on the raw mosaic; RAW to half-size RGB planes |
+| `core/.../stack/Stars.kt` | Background subtraction and star detection with centroids |
+| `core/.../stack/Align.kt` | Matching stars between frames; shift, rotation and scale fit |
+| `core/.../stack/LiveStack.kt` | Warping onto the first frame, running mean with outlier rejection, rendering |
 | `core/src/main/resources/targets.csv` | 151 deep-sky targets from OpenNGC (CC-BY-SA-4.0, see `targets-LICENSE.md`) |
 
 ## API
@@ -80,8 +85,11 @@ All under `http://<phone>:8080`. Everything is a plain GET and answers JSON unle
 | `/api/sessions` | Recorded sessions |
 | `/api/replay?session=NAME&interval_ms=1000`, `/api/replay?stop=1` | Replay a session through the same path live frames take |
 | `/api/frame.jpg` | Latest preview picture |
+| `/api/stack?on=1`, `/api/stack?on=0` | Start or pause live stacking; returns the stack status |
+| `/api/stack/reset`, `/api/stack/status` | Empty the stack; the stack status alone |
+| `/api/stack.jpg`, `/api/stack.jpg?full=1` | Latest stack picture, or the stack rendered now at 2048 x 1536 |
 | `/files/NAME/FILE` | Download a recorded file |
-| `/ws` | WebSocket: a JSON message and then a JPEG for each new frame |
+| `/ws` | WebSocket: a JSON message and then a JPEG for each new frame (`frame`) and each stacked frame (`stack`); `stack_status` alone when a frame is turned away |
 | `/api/pointing` | Where the camera points (alt/az, RA/Dec), sync state, Sun warning, and guidance to the chosen target |
 | `/api/tonight?optic=bare\|monocular\|telescope&min_alt=20&dark=1` | Ranked targets for the rest of the night |
 | `/api/target?id=M42`, `/api/target?clear=1` | Choose what to guide to |

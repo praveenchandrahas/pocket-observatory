@@ -29,12 +29,17 @@ class WebServer(port: Int, private val rig: RigService) : NanoWSD(port) {
 
   override fun openWebSocket(handshake: IHTTPSession): WebSocket = Client(handshake)
 
-  fun broadcastText(text: String) {
+  // Each picture goes out as a JSON message followed by the JPEG, and the page pairs them up, so
+  // nothing may be sent between the two: every send holds this lock.
+  private val sendLock = Any()
+
+  fun broadcastText(text: String) = synchronized(sendLock) {
     for (s in sockets) try { s.send(text) } catch (e: IOException) { sockets.remove(s) }
   }
 
-  fun broadcastBinary(bytes: ByteArray) {
-    for (s in sockets) try { s.send(bytes) } catch (e: IOException) { sockets.remove(s) }
+  /** A JSON message and the JPEG it describes, back to back. */
+  fun broadcastPair(text: String, bytes: ByteArray) = synchronized(sendLock) {
+    for (s in sockets) try { s.send(text); s.send(bytes) } catch (e: IOException) { sockets.remove(s) }
   }
 
   override fun serveHttp(session: IHTTPSession): Response {
@@ -63,6 +68,15 @@ class WebServer(port: Int, private val rig: RigService) : NanoWSD(port) {
         uri == "/api/frame.jpg" -> rig.lastJpeg?.let {
           newFixedLengthResponse(Response.Status.OK, "image/jpeg", it.inputStream(), it.size.toLong())
         } ?: error(Response.Status.NOT_FOUND, "no frame yet")
+        uri == "/api/stack" -> {
+          q["on"]?.let { rig.stacker.setEnabled(it != "0") }
+          json(rig.stacker.status())
+        }
+        uri == "/api/stack/reset" -> { rig.stacker.reset(); ok() }
+        uri == "/api/stack/status" -> json(rig.stacker.status())
+        uri == "/api/stack.jpg" -> (if (q["full"] == "1") rig.stacker.fullJpeg() else rig.stacker.lastJpeg)?.let {
+          newFixedLengthResponse(Response.Status.OK, "image/jpeg", it.inputStream(), it.size.toLong()).apply { addHeader("Cache-Control", "no-store") }
+        } ?: error(Response.Status.NOT_FOUND, "no stack yet")
         uri == "/api/pointing" -> json(rig.sky.pointingJson())
         uri == "/api/tonight" -> json(rig.sky.tonightJson(q["optic"], q["min_alt"]?.toDoubleOrNull() ?: 20.0, q["dark"] == "1", q["limit"]?.toIntOrNull() ?: 40))
         uri == "/api/target" -> json(JSONObject().put("result", rig.sky.setTarget(if (q["clear"] == "1") null else q["id"])))
