@@ -20,7 +20,8 @@ Early build, as of 2027-01-02. Nothing has been pointed at the sky yet.
 | Mount firmware (ESP32, two TMC2209 drivers, Bluetooth LE) | Compiles, motion logic passes 13 tests on a computer, no hardware yet |
 | Running with the phone's screen off | OnePlus freezes the app; fix not yet confirmed |
 | Live stacking: hot-pixel fixing, star matching, alignment, outlier rejection, the stack in the browser | Written; tested on a computer with fake stars and real 12R dark frames, never on real stars, speed on the phone unmeasured |
-| Star solving, tracking, the motorised head | Not written or built |
+| Motorised head, Stage B (`mount/stage-b/`) | Draft CAD: 13 parts, solids and clearances checked on screen with placeholder optic and phone sizes; nothing printed or bought |
+| Star solving, tracking | Not written |
 
 Background and decisions: [docs/HANDOVER.md](docs/HANDOVER.md).
 
@@ -137,7 +138,7 @@ gantt
 | `tools/` | Python helpers: camera readout, frame series, dark-frame analysis, astropy reference, target catalogue |
 | `docs/` | Handover, device notes, plans, and the documentation site (`docs/index.html`) |
 | `data/` | Device readouts; frames and sessions stay out of git |
-| `mount/stage-b/` | Motorised head, to be designed |
+| `mount/stage-b/` | Motorised head: draft OpenSCAD source, STLs, checks. Untested; don't order prints until the optic and phone are measured |
 | `mount/stage-a-v0.2/` | Earlier, smaller head. Reference only; don't print it |
 | `optics/` | Phone-to-eyepiece coupler, dew shield, focusing mask, to be designed |
 | `core/`, `sim/` | Empty placeholders. The portable core lives in `app/core/`; the sky simulator is set aside |
